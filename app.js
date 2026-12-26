@@ -149,6 +149,27 @@
     renderActiveTab();
   }
 
+  function formatEpisodeRanges(epList) {
+    const nums = epList
+      .map((e) => parseInt(e.ep, 10))
+      .filter((n) => !Number.isNaN(n))
+      .sort((a, b) => a - b);
+    if (!nums.length) return "暂无收录";
+    const ranges = [];
+    let start = nums[0];
+    let end = nums[0];
+    for (let i = 1; i < nums.length; i++) {
+      if (nums[i] === end + 1) {
+        end = nums[i];
+      } else {
+        ranges.push(start === end ? `第${start}期` : `第${start}～${end}期`);
+        start = end = nums[i];
+      }
+    }
+    ranges.push(start === end ? `第${start}期` : `第${start}～${end}期`);
+    return `已收录：${ranges.join("、")}`;
+  }
+
   function renderHeaderStats() {
     const s = state.summary.site;
     document.getElementById("statEp").textContent = s.episode_count;
@@ -156,6 +177,12 @@
     document.getElementById("statSame").textContent = s.same_item_count;
     document.getElementById("statSub").textContent = s.subtitle_line_count;
     document.getElementById("updatedAt").textContent = s.updated_at;
+
+    const rangeText = formatEpisodeRanges(state.summary.episodes || []);
+    const tipEl = document.getElementById("statEpTooltip");
+    const pillEl = document.getElementById("statEpPill");
+    if (tipEl) tipEl.textContent = rangeText;
+    if (pillEl) pillEl.setAttribute("title", rangeText);
   }
 
   function populateEpisodeSelects() {

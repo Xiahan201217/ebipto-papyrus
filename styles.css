@@ -232,6 +232,46 @@ body {
   font-weight: 800;
 }
 
+.stat-pill-tip {
+  position: relative;
+  cursor: help;
+}
+
+.pill-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(61, 50, 54, 0.94);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 6px 11px;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 30;
+}
+
+.pill-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(61, 50, 54, 0.94);
+}
+
+.stat-pill-tip:hover .pill-tooltip,
+.stat-pill-tip:focus .pill-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* 搜索框 */
 .search-box-wrap {
   max-width: 680px;
@@ -1146,6 +1186,16 @@ mark {
 }
 
 .footer-links a:hover {
+  text-decoration: underline;
+}
+
+.author-link {
+  color: var(--magenta-dark);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.author-link:hover {
   text-decoration: underline;
 }
 

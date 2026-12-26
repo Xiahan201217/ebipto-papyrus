@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>虾及莎草录 · えびぷとパピルス | 217find! 情报与同款检索站</title>
   <meta name="description" content="217find! 花宫初奈广播情报、同款图鉴、人脉与双语台词检索站" />
-  <link rel="stylesheet" href="./styles.css?v=20261226" />
+  <link rel="stylesheet" href="./styles.css?v=20261226-2" />
 </head>
 <body>
   <div class="page-frame">
@@ -30,7 +30,10 @@
 
         <!-- 数据统计胶囊 -->
         <div class="stats-bar" id="statsBar">
-          <span class="stat-pill">收录 <strong id="statEp">-</strong> 期</span>
+          <span class="stat-pill stat-pill-tip" id="statEpPill" tabindex="0">
+            收录 <strong id="statEp">-</strong> 期
+            <span class="pill-tooltip" id="statEpTooltip"></span>
+          </span>
           <span class="stat-pill">情报 <strong id="statInfo">-</strong> 期</span>
           <span class="stat-pill">同款 <strong id="statSame">-</strong> 件</span>
           <span class="stat-pill">台词 <strong id="statSub">-</strong> 句</span>
@@ -38,7 +41,7 @@
 
         <!-- 官方应援与直达入口 -->
         <div class="official-support-bar">
-          <span class="support-notice">仅供同好交流，有能力请入会支持官方节目</span>
+          <span class="support-notice">仅供同好交流，禁止转载至外网 · 有能力请入会支持官方节目</span>
           <div class="official-links">
             <a class="official-link" href="https://audee-membership.jp/hanamiya-nina/" target="_blank" rel="noopener noreferrer">广播官网（入会支持）</a>
             <a class="official-link" href="https://www.tfm.co.jp/f/217/message" target="_blank" rel="noopener noreferrer">节目投稿入口</a>
@@ -152,7 +155,7 @@
 
       <!-- 页脚 -->
       <footer class="site-footer">
-        <p class="footer-support">本站为非盈利同好整理站，仅供交流与检索使用，<strong>有能力请务必前往官方入会支持花宫初奈</strong>。</p>
+        <p class="footer-support">本站为非盈利同好整理站，仅供交流与检索使用，<strong>禁止转载至外网</strong>；<strong>有能力请务必前往官方入会支持花宫初奈</strong>。</p>
         <div class="footer-links">
           <a href="https://audee-membership.jp/hanamiya-nina/" target="_blank" rel="noopener noreferrer">217find! 官方广播站（入会支持）</a>
           <span>·</span>
@@ -160,7 +163,9 @@
           <span>·</span>
           <a href="https://x.com/hanamiya_nina" target="_blank" rel="noopener noreferrer">花宫初奈官方 X</a>
         </div>
-        <p class="footer-meta">制作与维护：夏寒シャハンー（借助Gemini Neon） · 数据更新于 <span id="updatedAt">-</span> · 纯静态检索站，零追踪零广告</p>
+        <p class="footer-meta">
+          制作与维护：<a class="author-link" href="https://space.bilibili.com/12834777" target="_blank" rel="noopener noreferrer">夏寒シャハンー（B站主页 / 私信联系）</a>（借助Gemini Neon） · 数据更新于 <span id="updatedAt">-</span> · 纯静态检索站，零追踪零广告
+        </p>
       </footer>
 
       <!-- 底部神殿石基装饰 -->
@@ -181,6 +186,6 @@
     </div>
   </div>
 
-  <script src="./app.js?v=20261226"></script>
+  <script src="./app.js?v=20261226-2"></script>
 </body>
 </html>
