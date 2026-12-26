@@ -3,7 +3,7 @@
     "name": "虾及莎草录",
     "jp_name": "えびぷとパピルス",
     "subtitle": "217find! 花宫初奈广播情报与同款检索站",
-    "updated_at": "2026-12-26 16:01",
+    "updated_at": "2026-12-26 16:05",
     "episode_count": 5,
     "info_episode_count": 5,
     "same_item_count": 17,
@@ -448,6 +448,9 @@
       "keywords": [
         "UGG雪地靴（UGG）"
       ],
+      "image": "./assets/same/138_ugg_boots.jpg",
+      "image_verified": true,
+      "image_note": "UGG 日本官网热卖厚底款参考（Classic Ultra Mini Platform / Tazzelle）",
       "sec": 465,
       "time": "07:45"
     },
@@ -462,6 +465,9 @@
       "keywords": [
         "UGG厚底雪地靴（UGG）"
       ],
+      "image": "./assets/same/138_ugg_boots.jpg",
+      "image_verified": true,
+      "image_note": "UGG 日本官网热卖厚底款参考（Classic Ultra Mini Platform / Tazzelle）",
       "sec": 43,
       "time": "00:43"
     },
