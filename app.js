@@ -601,7 +601,8 @@
 
     const rawQuery = state.query.trim();
     const scopedItems = state.summary.same_items.filter((item) => {
-      if (state.selectedSameEp !== "all" && item.ep !== state.selectedSameEp) {
+      const eps = item.eps || [item.ep];
+      if (state.selectedSameEp !== "all" && !eps.includes(state.selectedSameEp)) {
         return false;
       }
       if (state.selectedSameCat === "checked") {
@@ -615,9 +616,10 @@
       return true;
     });
 
-    const items = scopedItems.filter((item) =>
-      matchesTerms(`${item.title} ${item.text} ${item.category_label}`, terms)
-    );
+    const items = scopedItems.filter((item) => {
+      const allTexts = (item.mentions || [{ text: item.text }]).map((m) => m.text).join(" ");
+      return matchesTerms(`${item.title} ${allTexts} ${item.category_label}`, terms);
+    });
 
     if (!items.length) {
       if (rawQuery && scopedItems.length) {
@@ -667,6 +669,50 @@
               )} ↗</a></p>`
             : `<p class="same-credit">引用来源：${escapeHtml(item.image_credit_label)}</p>`
           : "";
+        const mentions = item.mentions && item.mentions.length ? item.mentions : [item];
+        const descHtml =
+          mentions.length > 1
+            ? `<div class="same-mentions">${mentions
+                .map(
+                  (m) =>
+                    `<p class="same-desc"><span class="mention-ep">第${escapeHtml(
+                      m.ep
+                    )}回</span>${renderRichText(m.text, terms)}</p>`
+                )
+                .join("")}</div>`
+            : `<p class="same-desc">${renderRichText(item.text, terms)}</p>`;
+
+        const footHtml =
+          mentions.length > 1
+            ? `<div class="same-foot same-foot-multi">
+                <span>共在 <strong>${mentions.length}</strong> 期提及：</span>
+                <div class="same-foot-links">
+                  ${mentions
+                    .map((m) =>
+                      getBiliUrl(m.ep, m.sec || 0)
+                        ? renderBiliButton(
+                            m.ep,
+                            m.sec || 0,
+                            m.time ? `第${m.ep}回 ${m.time}` : `第${m.ep}回`
+                          )
+                        : `<span class="ep-mini-tag">第${escapeHtml(m.ep)}回</span>`
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : `<div class="same-foot">
+                <span>出自 <strong>第 ${item.ep} 回</strong> · ${escapeHtml(item.section)}</span>
+                ${
+                  getBiliUrl(item.ep, item.sec || 0)
+                    ? renderBiliButton(
+                        item.ep,
+                        item.sec || 0,
+                        item.time ? `空降原声 ${item.time}` : "看这期"
+                      )
+                    : ""
+                }
+              </div>`;
+
         return `
           <article class="same-card ${checked ? "is-checked" : ""}">
             <div>
@@ -682,21 +728,10 @@
                 </button>
               </div>
               <h3 class="same-title">${highlightText(item.title, terms)}</h3>
-              <p class="same-desc">${renderRichText(item.text, terms)}</p>
+              ${descHtml}
               ${creditHtml}
             </div>
-            <div class="same-foot">
-              <span>出自 <strong>第 ${item.ep} 回</strong> · ${escapeHtml(item.section)}</span>
-              ${
-                getBiliUrl(item.ep, item.sec || 0)
-                  ? renderBiliButton(
-                      item.ep,
-                      item.sec || 0,
-                      item.time ? `空降原声 ${item.time}` : "看这期"
-                    )
-                  : ""
-              }
-            </div>
+            ${footHtml}
           </article>
         `;
       })
