@@ -3,10 +3,11 @@
     "name": "虾及莎草录",
     "jp_name": "えびぷとパピルス",
     "subtitle": "217find! 花宫初奈广播情报与同款检索站",
-    "updated_at": "2026-12-26 19:55",
+    "updated_at": "2026-12-26 20:03",
     "episode_count": 5,
     "info_episode_count": 5,
     "same_item_count": 16,
+    "trivia_item_count": 1,
     "subtitle_line_count": 2058
   },
   "hot_keywords": [
@@ -816,6 +817,37 @@
           "text": "被听众问喜不喜欢星巴克期间限定的欢乐混合茶拿铁，表示还没喝过下次想试试，并透露自己当天正在喝、且平时最爱的常规款是 **星巴克热焙茶经典茶拿铁（スタバ ほうじ茶＆クラシックティーラテ ホット）**（未加额外定制）；之前喝过南瓜浓汤风限定款，但还是更偏爱常规款，直到提词板提醒才发现杯子已经换成圣诞树限定款。",
           "sec": 187,
           "time": "03:07"
+        }
+      ]
+    }
+  ],
+  "trivia_items": [
+    {
+      "id": "trivia-kahk",
+      "ep": "待定",
+      "section": "广播来信提及（待关联具体期数与空降秒数）",
+      "category": "trivia",
+      "category_label": "百科 / 冷知识",
+      "title": "卡哈克（カハク / Kahk）",
+      "text": "广播来信中提到的埃及传统节日点心 **卡哈克（カハク / Kahk）**，是一种表面撒满厚厚糖粉的传统酥脆饼干，内馅常包有蜂蜜坚果、椰枣或核桃，埃及人在科普特圣诞节与开斋节都会享用；其历史甚至可追溯至约3500年前的古埃及壁画。",
+      "keywords": [
+        "卡哈克（カハク / Kahk）"
+      ],
+      "image": "./assets/same/trivia_kahk.jpg",
+      "image_verified": false,
+      "image_note": "埃及传统糖粉饼干 Kahk（カハク）",
+      "image_credit_label": "Wikipedia · Kahk",
+      "image_credit_url": "https://en.wikipedia.org/wiki/Kahk",
+      "eps": [
+        "待定"
+      ],
+      "mentions": [
+        {
+          "ep": "待定",
+          "section": "广播来信提及（待关联具体期数与空降秒数）",
+          "text": "广播来信中提到的埃及传统节日点心 **卡哈克（カハク / Kahk）**，是一种表面撒满厚厚糖粉的传统酥脆饼干，内馅常包有蜂蜜坚果、椰枣或核桃，埃及人在科普特圣诞节与开斋节都会享用；其历史甚至可追溯至约3500年前的古埃及壁画。",
+          "sec": 0,
+          "time": ""
         }
       ]
     }

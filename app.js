@@ -14,6 +14,8 @@
     selectedSameEp: "all",
     selectedSameRec: "all",
     expandedSameIds: new Set(),
+    selectedTriviaEp: "all",
+    expandedTriviaIds: new Set(),
     selectedSubEp: "all",
     browseSubsAnyway: false,
     subShowLimit: 50,
@@ -176,6 +178,8 @@
     document.getElementById("statEp").textContent = s.episode_count;
     document.getElementById("statInfo").textContent = s.info_episode_count;
     document.getElementById("statSame").textContent = s.same_item_count;
+    const statTriviaEl = document.getElementById("statTrivia");
+    if (statTriviaEl) statTriviaEl.textContent = s.trivia_item_count || 0;
     document.getElementById("statSub").textContent = s.subtitle_line_count;
     document.getElementById("updatedAt").textContent = s.updated_at;
 
@@ -193,6 +197,8 @@
       eps.map((e) => `<option value="${e.ep}">第 ${e.ep} 回</option>`).join("");
     document.getElementById("infoEpSelect").innerHTML = options;
     document.getElementById("sameEpSelect").innerHTML = options;
+    const triviaSel = document.getElementById("triviaEpSelect");
+    if (triviaSel) triviaSel.innerHTML = options;
     document.getElementById("subEpSelect").innerHTML = options;
   }
 
@@ -424,6 +430,50 @@
       }
     });
 
+    // 虾及百科：期数筛选 / 全部展开收起 / 单卡展开与查看大图
+    const triviaEpSel = document.getElementById("triviaEpSelect");
+    if (triviaEpSel) {
+      triviaEpSel.addEventListener("change", (e) => {
+        state.selectedTriviaEp = e.target.value;
+        renderTriviaTab();
+      });
+    }
+    const toggleAllTriviaBtn = document.getElementById("toggleAllTriviaBtn");
+    if (toggleAllTriviaBtn) {
+      toggleAllTriviaBtn.addEventListener("click", () => {
+        const allIds = (state.summary.trivia_items || []).map((i) => i.id);
+        const allExpanded =
+          allIds.length > 0 && allIds.every((id) => state.expandedTriviaIds.has(id));
+        if (allExpanded) {
+          state.expandedTriviaIds.clear();
+        } else {
+          allIds.forEach((id) => state.expandedTriviaIds.add(id));
+        }
+        renderTriviaTab();
+      });
+    }
+    const triviaGrid = document.getElementById("triviaGrid");
+    if (triviaGrid) {
+      triviaGrid.addEventListener("click", (e) => {
+        const thumbWrap = e.target.closest(".same-thumb-wrap");
+        if (thumbWrap) {
+          openLightbox(thumbWrap.dataset.src, thumbWrap.dataset.title);
+          return;
+        }
+        if (e.target.closest("a")) return;
+        const summaryEl = e.target.closest(".same-card-summary");
+        if (summaryEl) {
+          const id = summaryEl.dataset.id;
+          if (state.expandedTriviaIds.has(id)) {
+            state.expandedTriviaIds.delete(id);
+          } else {
+            state.expandedTriviaIds.add(id);
+          }
+          renderTriviaTab();
+        }
+      });
+    }
+
     // 台词期数筛选
     document.getElementById("subEpSelect").addEventListener("change", (e) => {
       state.selectedSubEp = e.target.value;
@@ -480,6 +530,7 @@
   function renderActiveTab() {
     if (state.activeTab === "info") renderInfoTab();
     else if (state.activeTab === "same") renderSameTab();
+    else if (state.activeTab === "trivia") renderTriviaTab();
     else if (state.activeTab === "subtitles") renderSubtitlesTab();
     else if (state.activeTab === "people") renderPeopleTab();
   }
@@ -785,6 +836,148 @@
                 )}" type="button">
                   ${checked ? "✓ 已打卡" : "+ 打卡"}
                 </button>
+              </div>
+              <h3 class="same-title">${highlightText(titleZh, terms)}</h3>
+              ${titleJp ? `<p class="same-title-jp">${highlightText(titleJp, terms)}</p>` : ""}
+              ${creditHtml}
+              <div class="same-summary-foot">
+                <span>${escapeHtml(epsLabel)}</span>
+                <span class="same-expand-hint">${isExpanded ? "收起详情 ▲" : "展开详情 ▼"}</span>
+              </div>
+            </div>
+            <div class="same-card-body">
+              ${descHtml}
+              ${footHtml}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  /* ==================== 2.5 虾及百科（异域文化与冷知识） ==================== */
+  function renderTriviaTab() {
+    const grid = document.getElementById("triviaGrid");
+    if (!grid) return;
+    const terms = getSearchTerms();
+    const rawQuery = state.query.trim();
+    const allTrivia = state.summary.trivia_items || [];
+
+    const scopedItems = allTrivia.filter((item) => {
+      const eps = item.eps || [item.ep];
+      if (state.selectedTriviaEp !== "all" && !eps.includes(state.selectedTriviaEp)) {
+        return false;
+      }
+      return true;
+    });
+
+    const items = scopedItems.filter((item) => {
+      const allTexts = (item.mentions || [{ text: item.text }]).map((m) => m.text).join(" ");
+      return matchesTerms(`${item.title} ${allTexts}`, terms);
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllTriviaBtn");
+    if (toggleAllBtn) {
+      const allIds = allTrivia.map((i) => i.id);
+      const allExpanded =
+        allIds.length > 0 && allIds.every((id) => state.expandedTriviaIds.has(id));
+      toggleAllBtn.textContent = allExpanded ? "全部收起" : "全部展开";
+    }
+
+    if (!items.length) {
+      if (rawQuery && scopedItems.length) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="margin:0 0 12px;">
+              当前共有 <strong>${scopedItems.length}</strong> 条百科记录，但没有包含关键词「<strong>${escapeHtml(
+          rawQuery
+        )}</strong>」的内容。
+            </p>
+            <button class="action-btn secondary clear-global-query-btn" type="button">
+              清空关键词「${escapeHtml(rawQuery)}」，查看全部百科
+            </button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">当前筛选条件下暂无百科记录。</div>`;
+      }
+      return;
+    }
+
+    grid.innerHTML = items
+      .map((item) => {
+        const isExpanded = state.expandedTriviaIds.has(item.id);
+        const { zh: titleZh, jp: titleJp } = splitBilingualTitle(item.title);
+        const verifyBadge = item.image
+          ? item.image_verified
+            ? `<span class="verify-badge verified">✓ 已审核参考图</span>`
+            : `<span class="verify-badge pending">待审核参考图</span>`
+          : "";
+        const thumbHtml = item.image
+          ? `<div class="same-thumb-wrap" data-src="${escapeHtml(item.image)}" data-title="${escapeHtml(
+              item.title + (item.image_note ? " · " + item.image_note : "")
+            )}" title="点击查看大图">
+              ${verifyBadge}
+              <img class="same-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(
+              item.title
+            )}" loading="lazy" />
+            </div>`
+          : "";
+        const creditHtml = item.image_credit_label
+          ? item.image_credit_url
+            ? `<p class="same-credit">引用来源：<a href="${escapeHtml(
+                item.image_credit_url
+              )}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                item.image_credit_label
+              )} ↗</a></p>`
+            : `<p class="same-credit">引用来源：${escapeHtml(item.image_credit_label)}</p>`
+          : "";
+        const mentions = item.mentions && item.mentions.length ? item.mentions : [item];
+        const epsLabel =
+          item.ep && item.ep !== "待定"
+            ? mentions.length > 1
+              ? `第 ${mentions.map((m) => m.ep).join(" / ")} 回`
+              : `第 ${item.ep} 回`
+            : item.section || "即将收录";
+        const descHtml =
+          mentions.length > 1
+            ? `<div class="same-mentions">${mentions
+                .map(
+                  (m) =>
+                    `<p class="same-desc"><span class="mention-ep">第${escapeHtml(
+                      m.ep
+                    )}回</span>${renderRichText(m.text, terms)}</p>`
+                )
+                .join("")}</div>`
+            : `<p class="same-desc">${renderRichText(item.text, terms)}</p>`;
+        const footHtml =
+          item.ep && item.ep !== "待定"
+            ? `<div class="same-foot">
+                <span>出自 <strong>第 ${escapeHtml(item.ep)} 回</strong>${
+                  item.section ? " · " + escapeHtml(item.section) : ""
+                }</span>
+                ${
+                  getBiliUrl(item.ep, item.sec || 0)
+                    ? renderBiliButton(
+                        item.ep,
+                        item.sec || 0,
+                        item.time ? `空降原声 ${item.time}` : "看这期"
+                      )
+                    : ""
+                }
+              </div>`
+            : `<div class="same-foot"><span>${escapeHtml(
+                item.section || "待关联期数"
+              )}</span></div>`;
+
+        return `
+          <article class="same-card ${isExpanded ? "" : "collapsed"}">
+            <div class="same-card-summary" data-id="${escapeHtml(item.id)}" title="点击展开或收起百科详情">
+              ${thumbHtml}
+              <div class="same-card-top">
+                <span class="same-inline-badge badge-trivia">${escapeHtml(
+                  item.category_label || "百科 / 冷知识"
+                )}</span>
               </div>
               <h3 class="same-title">${highlightText(titleZh, terms)}</h3>
               ${titleJp ? `<p class="same-title-jp">${highlightText(titleJp, terms)}</p>` : ""}

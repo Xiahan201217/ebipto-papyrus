@@ -421,6 +421,7 @@ body {
 
 .dot-magenta { background: var(--magenta); }
 .dot-pink { background: var(--pink); }
+.dot-amber { background: var(--amber); }
 .dot-teal { background: var(--teal); }
 .dot-lavender { background: var(--lavender); }
 
@@ -779,6 +780,7 @@ body {
 .badge-food { background: var(--pink-soft); color: #c23b6c; }
 .badge-spot { background: var(--teal-soft); color: #1f7a75; }
 .badge-item { background: var(--amber-soft); color: #9c650e; }
+.badge-trivia { background: #fdf0d5; color: #8c5a0d; }
 
 .same-badges-left {
   display: flex;
