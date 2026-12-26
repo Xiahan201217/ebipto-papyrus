@@ -3,7 +3,7 @@
     "name": "虾及莎草录",
     "jp_name": "えびぷとパピルス",
     "subtitle": "217find! 花宫初奈广播情报与同款检索站",
-    "updated_at": "2026-12-26 21:03",
+    "updated_at": "2026-12-26 21:18",
     "episode_count": 70,
     "info_episode_count": 6,
     "same_item_count": 26,
@@ -286,6 +286,11 @@
       "keywords": [
         "217find! 官方荧光棒（217find! ペンライト）"
       ],
+      "image": "./assets/same/143_penlight.jpg",
+      "image_verified": true,
+      "image_note": "217find! 官方周边 煩悩ペンライト（官方周边列表图）",
+      "image_credit_label": "217find! 官方广播站",
+      "image_credit_url": "https://audee-membership.jp/hanamiya-nina/articles/news/arig4HLUc4ZkE6Khdu9BxfNi",
       "sec": 0,
       "time": "00:00",
       "recommender_label": "花宫本人推荐",
@@ -314,6 +319,11 @@
       "keywords": [
         "无印良品多效合一凝胶（無印良品 オールインワンジェル）"
       ],
+      "image": "./assets/same/143_muji_gel.jpg",
+      "image_verified": true,
+      "image_note": "无印良品 敏感肌用オールインワンジェル",
+      "image_credit_label": "Amazon.co.jp 商品页",
+      "image_credit_url": "https://www.amazon.co.jp/dp/B0FYLVYZ8G",
       "sec": 579,
       "time": "09:39",
       "recommender_label": "虾及民推荐",
@@ -508,6 +518,11 @@
       "keywords": [
         "松露盐（トリュフ塩）"
       ],
+      "image": "./assets/same/143_truffle_salt.jpg",
+      "image_verified": true,
+      "image_note": "DEAN & DELUCA 黑松露海盐参考",
+      "image_credit_label": "Amazon.co.jp 商品页",
+      "image_credit_url": "https://www.amazon.co.jp/dp/B08TK5TXDS",
       "sec": 806,
       "time": "13:26",
       "recommender_label": "花宫本人推荐",
