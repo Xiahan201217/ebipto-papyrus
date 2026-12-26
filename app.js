@@ -746,11 +746,12 @@
         const checked = state.checkedSameIds.has(item.id);
         const isExpanded = state.expandedSameIds.has(item.id);
         const { zh: titleZh, jp: titleJp } = splitBilingualTitle(item.title);
+        const conf = item.image_confidence || (item.image_verified ? "exact" : "reference");
         const verifyBadge = item.image
-          ? item.image_verified
-            ? `<span class="verify-badge verified">✓ 已审核同款</span>`
+          ? conf === "exact"
+            ? `<span class="verify-badge verified">✓ 明确同款</span>`
             : `<span class="verify-badge pending">${escapeHtml(
-                item.image_badge_text || "待审核参考图"
+                item.image_badge_text || "款式仅供参考"
               )}</span>`
           : "";
         const thumbHtml = item.image
@@ -910,18 +911,10 @@
       .map((item) => {
         const isExpanded = state.expandedTriviaIds.has(item.id);
         const { zh: titleZh, jp: titleJp } = splitBilingualTitle(item.title);
-        const verifyBadge = item.image
-          ? item.image_verified
-            ? `<span class="verify-badge verified">✓ 已审核参考图</span>`
-            : `<span class="verify-badge pending">${escapeHtml(
-                item.image_badge_text || "待审核参考图"
-              )}</span>`
-          : "";
         const thumbHtml = item.image
           ? `<div class="same-thumb-wrap" data-src="${escapeHtml(item.image)}" data-title="${escapeHtml(
               item.title + (item.image_note ? " · " + item.image_note : "")
             )}" title="点击查看大图">
-              ${verifyBadge}
               <img class="same-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(
               item.title
             )}" loading="lazy" />
