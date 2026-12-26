@@ -658,6 +658,15 @@
               )}" loading="lazy" />
               </div>`
             : "";
+        const creditHtml = item.image_credit_label
+          ? item.image_credit_url
+            ? `<p class="same-credit">引用来源：<a href="${escapeHtml(
+                item.image_credit_url
+              )}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                item.image_credit_label
+              )} ↗</a></p>`
+            : `<p class="same-credit">引用来源：${escapeHtml(item.image_credit_label)}</p>`
+          : "";
         return `
           <article class="same-card ${checked ? "is-checked" : ""}">
             <div>
@@ -674,6 +683,7 @@
               </div>
               <h3 class="same-title">${highlightText(item.title, terms)}</h3>
               <p class="same-desc">${renderRichText(item.text, terms)}</p>
+              ${creditHtml}
             </div>
             <div class="same-foot">
               <span>出自 <strong>第 ${item.ep} 回</strong> · ${escapeHtml(item.section)}</span>
