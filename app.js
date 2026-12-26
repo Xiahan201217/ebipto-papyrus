@@ -749,7 +749,9 @@
         const verifyBadge = item.image
           ? item.image_verified
             ? `<span class="verify-badge verified">✓ 已审核同款</span>`
-            : `<span class="verify-badge pending">待审核参考图</span>`
+            : `<span class="verify-badge pending">${escapeHtml(
+                item.image_badge_text || "待审核参考图"
+              )}</span>`
           : "";
         const thumbHtml = item.image
           ? `<div class="same-thumb-wrap" data-src="${escapeHtml(item.image)}" data-title="${escapeHtml(
@@ -911,7 +913,9 @@
         const verifyBadge = item.image
           ? item.image_verified
             ? `<span class="verify-badge verified">✓ 已审核参考图</span>`
-            : `<span class="verify-badge pending">待审核参考图</span>`
+            : `<span class="verify-badge pending">${escapeHtml(
+                item.image_badge_text || "待审核参考图"
+              )}</span>`
           : "";
         const thumbHtml = item.image
           ? `<div class="same-thumb-wrap" data-src="${escapeHtml(item.image)}" data-title="${escapeHtml(
