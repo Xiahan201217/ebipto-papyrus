@@ -3,7 +3,7 @@
     "name": "虾及莎草录",
     "jp_name": "えびぷとパピルス",
     "subtitle": "217find! 花宫初奈广播情报与同款检索站",
-    "updated_at": "2026-12-26 16:23",
+    "updated_at": "2026-12-26 16:39",
     "episode_count": 5,
     "info_episode_count": 5,
     "same_item_count": 16,
@@ -67,7 +67,7 @@
       "count": 1
     },
     {
-      "word": "大红袍茶叶（大紅袍の茶葉）",
+      "word": "霸王茶姬茶包（CHAGEEのティーバッグ）",
       "count": 1
     },
     {
@@ -466,15 +466,15 @@
       "section": "免费部分（开场）",
       "category": "food",
       "category_label": "同款食品/饮品",
-      "title": "大红袍茶叶（大紅袍の茶葉）",
-      "text": "看到听众发帖说能买到茶叶后，在 **霸王茶姬（CHAGEE）** 买了约四盒 **大红袍茶叶（大紅袍の茶葉）**，觉得好喝到甚至可能不够。",
+      "title": "霸王茶姬茶包（CHAGEEのティーバッグ）",
+      "text": "看到听众发帖说能买到茶包后，在 **霸王茶姬（CHAGEE）** 买了约四盒 **霸王茶姬茶包（CHAGEEのティーバッグ）**（包含大红袍口味），觉得好喝到甚至可能不够。",
       "keywords": [
         "霸王茶姬（CHAGEE）",
-        "大红袍茶叶（大紅袍の茶葉）"
+        "霸王茶姬茶包（CHAGEEのティーバッグ）"
       ],
       "image": "./assets/same/141_chagee_tea.jpg",
-      "image_verified": false,
-      "image_note": "霸王茶姬官方袋泡茶礼盒参考（待审核）",
+      "image_verified": true,
+      "image_note": "霸王茶姬官方袋泡茶礼盒",
       "image_credit_label": "Weee 霸王茶姬商品页",
       "image_credit_url": "https://www.weee.com/zh/product/CHAGEE-Tea-Bag-Series-Collection-42g/2999150",
       "sec": 83,
@@ -486,7 +486,7 @@
         {
           "ep": "141",
           "section": "免费部分（开场）",
-          "text": "看到听众发帖说能买到茶叶后，在 **霸王茶姬（CHAGEE）** 买了约四盒 **大红袍茶叶（大紅袍の茶葉）**，觉得好喝到甚至可能不够。",
+          "text": "看到听众发帖说能买到茶包后，在 **霸王茶姬（CHAGEE）** 买了约四盒 **霸王茶姬茶包（CHAGEEのティーバッグ）**（包含大红袍口味），觉得好喝到甚至可能不够。",
           "sec": 83,
           "time": "01:23"
         }
@@ -1341,10 +1341,10 @@
               "ep": "141",
               "section": "免费部分（开场）",
               "level": 2,
-              "text": "看到听众发帖说能买到茶叶后，在 **霸王茶姬（CHAGEE）** 买了约四盒 **大红袍茶叶（大紅袍の茶葉）**，觉得好喝到甚至可能不够。",
+              "text": "看到听众发帖说能买到茶包后，在 **霸王茶姬（CHAGEE）** 买了约四盒 **霸王茶姬茶包（CHAGEEのティーバッグ）**（包含大红袍口味），觉得好喝到甚至可能不够。",
               "keywords": [
                 "霸王茶姬（CHAGEE）",
-                "大红袍茶叶（大紅袍の茶葉）"
+                "霸王茶姬茶包（CHAGEEのティーバッグ）"
               ],
               "same_type": "food",
               "same_label": "同款食品/饮品",
