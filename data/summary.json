@@ -3,7 +3,7 @@
     "name": "虾及莎草录",
     "jp_name": "えびぷとパピルス",
     "subtitle": "217find! 花宫初奈广播情报与同款检索站",
-    "updated_at": "2026-12-26 20:52",
+    "updated_at": "2026-12-26 21:03",
     "episode_count": 70,
     "info_episode_count": 6,
     "same_item_count": 26,
@@ -100,6 +100,10 @@
       "count": 1
     },
     {
+      "word": "丹麦圣诞季（デンマークのクリスマス）",
+      "count": 1
+    },
+    {
       "word": "Francfranc 粉色迷你圣诞树（フランフラン ピンクのクリスマスツリー）",
       "count": 1
     },
@@ -125,10 +129,6 @@
     },
     {
       "word": "桃子味Gaburichu软糖（ガブリチュウ 桃味）",
-      "count": 1
-    },
-    {
-      "word": "洗澡用防水发夹（お風呂用のクリップ）",
       "count": 1
     }
   ],
@@ -336,16 +336,21 @@
       "section": "これでQ王L",
       "category": "item",
       "category_label": "同款用品/杂物",
-      "recommender": "both",
+      "recommender": "hanamiya",
       "title": "无印良品化妆包（無印良品 コスメポーチ）",
       "text": "被提词板问及在 **无印良品（無印良品）** 平时都买什么时，花宫表示买过 **无印良品化妆包（無印良品 コスメポーチ）**，之前远征时还和别人撞了同款，聊起「一样耶，都是无印的化妆包」。",
       "keywords": [
         "无印良品（無印良品）",
         "无印良品化妆包（無印良品 コスメポーチ）"
       ],
-      "sec": 579,
-      "time": "09:39",
-      "recommender_label": "虾及民安利·花宫也在用",
+      "image": "./assets/same/143_muji_pouch.jpg",
+      "image_verified": false,
+      "image_note": "无印良品便携化妆包实拍参考",
+      "image_credit_label": "MEN'S NON-NO 评测",
+      "image_credit_url": "https://www.mensnonno.jp/beauty/585041/",
+      "sec": 635,
+      "time": "10:35",
+      "recommender_label": "花宫本人推荐",
       "eps": [
         "143"
       ],
@@ -354,8 +359,8 @@
           "ep": "143",
           "section": "これでQ王L",
           "text": "被提词板问及在 **无印良品（無印良品）** 平时都买什么时，花宫表示买过 **无印良品化妆包（無印良品 コスメポーチ）**，之前远征时还和别人撞了同款，聊起「一样耶，都是无印的化妆包」。",
-          "sec": 579,
-          "time": "09:39"
+          "sec": 635,
+          "time": "10:35"
         }
       ]
     },
@@ -365,15 +370,20 @@
       "section": "これでQ王L",
       "category": "item",
       "category_label": "同款用品/杂物",
-      "recommender": "both",
+      "recommender": "hanamiya",
       "title": "无印良品洁牙湿巾（無印良品 歯磨きシート）",
       "text": "花宫强推 **无印良品洁牙湿巾（無印良品 歯磨きシート）**，称自己在飞机机舱里想刷牙又不方便起身去洗手间时，就会用这种湿巾擦拭牙齿，超级方便好用，推荐给有同样困扰的人。",
       "keywords": [
         "无印良品洁牙湿巾（無印良品 歯磨きシート）"
       ],
-      "sec": 579,
-      "time": "09:39",
-      "recommender_label": "虾及民安利·花宫也在用",
+      "image": "./assets/same/143_muji_teeth.jpg",
+      "image_verified": false,
+      "image_note": "无印良品 指型歯みがきシート 实拍参考",
+      "image_credit_label": "ESSE online 评测文章",
+      "image_credit_url": "https://esse-online.jp/articles/-/38214?page=2",
+      "sec": 671,
+      "time": "11:11",
+      "recommender_label": "花宫本人推荐",
       "eps": [
         "143"
       ],
@@ -382,8 +392,8 @@
           "ep": "143",
           "section": "これでQ王L",
           "text": "花宫强推 **无印良品洁牙湿巾（無印良品 歯磨きシート）**，称自己在飞机机舱里想刷牙又不方便起身去洗手间时，就会用这种湿巾擦拭牙齿，超级方便好用，推荐给有同样困扰的人。",
-          "sec": 579,
-          "time": "09:39"
+          "sec": 671,
+          "time": "11:11"
         }
       ]
     },
@@ -399,6 +409,11 @@
       "keywords": [
         "YAMASA「これ!うま!!つゆ」万能高汤酱油（ヤマサ パパッとちゃんと これ!うま!!つゆ）"
       ],
+      "image": "./assets/same/143_yamasa.jpg",
+      "image_verified": false,
+      "image_note": "ヤマサ ぱぱっとちゃんと これ!うま!!つゆ 官方图",
+      "image_credit_label": "YAMASA 官方网站",
+      "image_credit_url": "https://www.yamasa.com/koreuma/",
       "sec": 707,
       "time": "11:47",
       "recommender_label": "虾及民推荐",
@@ -427,6 +442,11 @@
       "keywords": [
         "韩国炸酱面（チャパゲティ）"
       ],
+      "image": "./assets/same/143_chapagetti_pkg.jpg",
+      "image_verified": false,
+      "image_note": "农心 韩国炸酱面（チャパゲティ）包装参考",
+      "image_credit_label": "NARITA 商品页",
+      "image_credit_url": "https://www.narita-shop.com/items/66410092",
       "sec": 767,
       "time": "12:47",
       "recommender_label": "花宫本人推荐",
@@ -455,6 +475,11 @@
       "keywords": [
         "刨松露工具（トリュフ削り器）"
       ],
+      "image": "./assets/same/143_truffle_slicer_real.jpg",
+      "image_verified": false,
+      "image_note": "木柄松露刨片器（トリュフスライサー）参考",
+      "image_credit_label": "乐天市场 TINO TRUFFLES",
+      "image_credit_url": "https://www.rakuten.co.jp/tinotruffles/contents/260309/",
       "sec": 772,
       "time": "12:52",
       "recommender_label": "花宫本人推荐",
@@ -511,6 +536,11 @@
       "keywords": [
         "成城石井松露黄油（成城石井 トリュフバター）"
       ],
+      "image": "./assets/same/143_truffle_butter.jpg",
+      "image_verified": false,
+      "image_note": "成城石井 × TruffleBAKERY 白松露黄油实拍",
+      "image_credit_label": "るるぶ&more 美食评测",
+      "image_credit_url": "https://rurubu.jp/andmore/article/21510",
       "sec": 822,
       "time": "13:42",
       "recommender_label": "花宫本人推荐",
@@ -539,8 +569,13 @@
       "keywords": [
         "Francfranc 粉色迷你圣诞树（フランフラン ピンクのクリスマスツリー）"
       ],
-      "sec": 1167,
-      "time": "19:27",
+      "image": "./assets/same/143_francfranc_tree.jpg",
+      "image_verified": false,
+      "image_note": "Francfranc 粉色系圣诞树参考",
+      "image_credit_label": "Pouch 时尚报道",
+      "image_credit_url": "https://youpouch.com/2021/10/26/793515/",
+      "sec": 1133,
+      "time": "18:53",
       "recommender_label": "花宫本人推荐",
       "eps": [
         "143"
@@ -550,8 +585,8 @@
           "ep": "143",
           "section": "圣诞节特别企划",
           "text": "花宫提到自己来东京独居第一年时，因为觉得开心想搞点圣诞氛围，买过 **Francfranc 粉色迷你圣诞树（フランフラン ピンクのクリスマスツリー）** 和圣诞花环；但如今觉得独居摆圣诞树会落灰、占地方、摆和收都很麻烦，反正也没人来家里看，纯属浪费时间，现在直接塞在角落里，甚至想干脆送人接盘。",
-          "sec": 1167,
-          "time": "19:27"
+          "sec": 1133,
+          "time": "18:53"
         }
       ]
     },
@@ -742,8 +777,8 @@
       "image_note": "霸王茶姬（CHAGEE）白雾红尘 / 大红袍奶茶",
       "image_credit_label": "X @ZvlDante",
       "image_credit_url": "https://x.com/ZvlDante/status/2131341383399248113",
-      "sec": 83,
-      "time": "01:23",
+      "sec": 90,
+      "time": "01:30",
       "recommender_label": "花宫本人推荐",
       "eps": [
         "141"
@@ -753,8 +788,8 @@
           "ep": "141",
           "section": "免费部分（开场）",
           "text": "成功打卡了之前一直想喝的 **霸王茶姬（CHAGEE）**，喝了正式名为 **白雾红尘 / 大红袍奶茶（白霧紅塵・大紅袍ミルクティー）** 的饮品，直呼超级好喝、茶香非常浓郁，打算录完马上去买第二杯；还特别提到吸管是少见的“三品管”造型，听说能极大提升香气。",
-          "sec": 83,
-          "time": "01:23"
+          "sec": 90,
+          "time": "01:30"
         }
       ]
     },
@@ -810,8 +845,8 @@
       "image_note": "霸王茶姬官方国风随行杯参考",
       "image_credit_label": "Weee 霸王茶姬商品页",
       "image_credit_url": "https://www.weee.com/zh/product/CHAGEE-Wild-Gardenia-Lock-Lock-Thermos-Cup/2893888",
-      "sec": 83,
-      "time": "01:23",
+      "sec": 154,
+      "time": "02:34",
       "recommender_label": "花宫本人推荐",
       "eps": [
         "141"
@@ -821,8 +856,8 @@
           "ep": "141",
           "section": "免费部分（开场）",
           "text": "在 **霸王茶姬（CHAGEE）** 顺手买了 **霸王茶姬随行杯（CHAGEEタンブラー）**。",
-          "sec": 83,
-          "time": "01:23"
+          "sec": 154,
+          "time": "02:34"
         }
       ]
     },
@@ -977,7 +1012,7 @@
       "section": "これでQ王L",
       "category": "item",
       "category_label": "同款用品/杂物",
-      "recommender": "both",
+      "recommender": "hanamiya",
       "title": "自带插头的二合一充电宝（コンセント一体型モバイルバッテリー）",
       "text": "表示自己现在也在用 **自带插头的二合一充电宝（コンセント一体型モバイルバッテリー）**（自己那款是单Type-C口），分享去外地Live住酒店插座不够时，插一个口就能同时给手机和充电宝充电，特别适合健忘鬼。",
       "keywords": [
@@ -990,7 +1025,7 @@
       "image_credit_url": "https://av.watch.impress.co.jp/docs/news/1577708.html",
       "sec": 817,
       "time": "13:37",
-      "recommender_label": "虾及民安利·花宫也在用",
+      "recommender_label": "花宫本人推荐",
       "eps": [
         "138"
       ],
@@ -1043,7 +1078,7 @@
       "section": "217卡片小提问！",
       "category": "item",
       "category_label": "同款用品/杂物",
-      "recommender": "hanamiya",
+      "recommender": "both",
       "title": "rom&nd Cherry Bomb（ロムアンド チェリーボム）",
       "text": "应听众提问翻出备忘录，公开前阵子生日活动使用的同款口红色号：白天场为 **rom&nd Bare Vine（ロムアンド ベアバイン）** 搭配 **Rosy Kim Timeless**；晚上场为 **rom&nd Cherry Bomb（ロムアンド チェリーボム）** 叠涂向化妆师借的黑色哑光口红。",
       "keywords": [
@@ -1058,7 +1093,7 @@
       "image_credit_url": "https://www.xprice.co.jp/",
       "sec": 1141,
       "time": "19:01",
-      "recommender_label": "花宫本人推荐",
+      "recommender_label": "虾及民安利·花宫也在用",
       "eps": [
         "138"
       ],
@@ -1113,11 +1148,18 @@
       "section": "圣诞节特别企划",
       "category": "trivia",
       "category_label": "百科 / 冷知识",
-      "title": "听众介绍丹麦因纬度很高，冬天下午4点一过就天黑，",
-      "text": "听众介绍丹麦因纬度很高，冬天下午4点一过就天黑，为了让国民保持愉悦，从11月中旬起会享受长达一个多月的圣诞季，整座城市点亮温暖的橙色灯光并林立木制摊位的圣诞集市，宛如主题乐园，人们在家中也会点起蜡烛与家人共度。",
-      "keywords": [],
-      "sec": 1444,
-      "time": "24:04",
+      "title": "丹麦圣诞季（デンマークのクリスマス）",
+      "text": "听众介绍 **丹麦圣诞季（デンマークのクリスマス）**——丹麦因纬度很高，冬天下午4点一过就天黑，为了让国民保持愉悦，从11月中旬起会享受长达一个多月的圣诞季，整座城市点亮温暖的橙色灯光并林立木制摊位的圣诞集市，宛如主题乐园，人们在家中也会点起蜡烛与家人共度。",
+      "keywords": [
+        "丹麦圣诞季（デンマークのクリスマス）"
+      ],
+      "image": "./assets/same/trivia_denmark_xmas.jpg",
+      "image_verified": false,
+      "image_note": "丹麦传统点蜡烛圣诞树实景",
+      "image_credit_label": "Wikipedia · Christmas in Denmark",
+      "image_credit_url": "https://en.wikipedia.org/wiki/Christmas_in_Denmark",
+      "sec": 1032,
+      "time": "17:12",
       "eps": [
         "143"
       ],
@@ -1125,9 +1167,9 @@
         {
           "ep": "143",
           "section": "圣诞节特别企划",
-          "text": "听众介绍丹麦因纬度很高，冬天下午4点一过就天黑，为了让国民保持愉悦，从11月中旬起会享受长达一个多月的圣诞季，整座城市点亮温暖的橙色灯光并林立木制摊位的圣诞集市，宛如主题乐园，人们在家中也会点起蜡烛与家人共度。",
-          "sec": 1444,
-          "time": "24:04"
+          "text": "听众介绍 **丹麦圣诞季（デンマークのクリスマス）**——丹麦因纬度很高，冬天下午4点一过就天黑，为了让国民保持愉悦，从11月中旬起会享受长达一个多月的圣诞季，整座城市点亮温暖的橙色灯光并林立木制摊位的圣诞集市，宛如主题乐园，人们在家中也会点起蜡烛与家人共度。",
+          "sec": 1032,
+          "time": "17:12"
         }
       ]
     },
@@ -1142,6 +1184,11 @@
       "keywords": [
         "科普特正教会（コプト正教会）"
       ],
+      "image": "./assets/same/trivia_coptic.jpg",
+      "image_verified": false,
+      "image_note": "埃及开罗悬空教堂（科普特正教会代表性古教堂）",
+      "image_credit_label": "Wikipedia · Hanging Church",
+      "image_credit_url": "https://en.wikipedia.org/wiki/Hanging_Church",
       "sec": 1284,
       "time": "21:24",
       "eps": [
@@ -1163,11 +1210,10 @@
       "section": "圣诞节特别企划",
       "category": "trivia",
       "category_label": "百科 / 冷知识",
-      "title": "卡哈克（カハク / Kahk）",
-      "text": "广播来信中提到的埃及传统节日点心 **卡哈克（カハク / Kahk）**，是一种表面撒满厚厚糖粉的传统酥脆饼干，内馅常包有蜂蜜坚果、椰枣或核桃，埃及人在科普特圣诞节与开斋节都会享用；其历史甚至可追溯至约3500年前的古埃及壁画。",
+      "title": "卡哈克（カハク）",
+      "text": "埃及圣诞节有一种名为 **卡哈克（カハク）** 的传统点心，是撒满糖粉的传统饼干。",
       "keywords": [
-        "卡哈克（カハク）",
-        "卡哈克（カハク / Kahk）"
+        "卡哈克（カハク）"
       ],
       "image": "./assets/same/trivia_kahk.jpg",
       "image_verified": false,
@@ -1177,8 +1223,7 @@
       "sec": 1316,
       "time": "21:56",
       "eps": [
-        "143",
-        "待定"
+        "143"
       ],
       "mentions": [
         {
@@ -1187,13 +1232,6 @@
           "text": "埃及圣诞节有一种名为 **卡哈克（カハク）** 的传统点心，是撒满糖粉的传统饼干。",
           "sec": 1316,
           "time": "21:56"
-        },
-        {
-          "ep": "待定",
-          "section": "广播来信提及（待关联具体期数与空降秒数）",
-          "text": "广播来信中提到的埃及传统节日点心 **卡哈克（カハク / Kahk）**，是一种表面撒满厚厚糖粉的传统酥脆饼干，内馅常包有蜂蜜坚果、椰枣或核桃，埃及人在科普特圣诞节与开斋节都会享用；其历史甚至可追溯至约3500年前的古埃及壁画。",
-          "sec": 0,
-          "time": ""
         }
       ]
     }
@@ -1735,8 +1773,10 @@
               "ep": "143",
               "section": "圣诞节特别企划",
               "level": 2,
-              "text": "听众介绍丹麦因纬度很高，冬天下午4点一过就天黑，为了让国民保持愉悦，从11月中旬起会享受长达一个多月的圣诞季，整座城市点亮温暖的橙色灯光并林立木制摊位的圣诞集市，宛如主题乐园，人们在家中也会点起蜡烛与家人共度。",
-              "keywords": [],
+              "text": "听众介绍 **丹麦圣诞季（デンマークのクリスマス）**——丹麦因纬度很高，冬天下午4点一过就天黑，为了让国民保持愉悦，从11月中旬起会享受长达一个多月的圣诞季，整座城市点亮温暖的橙色灯光并林立木制摊位的圣诞集市，宛如主题乐园，人们在家中也会点起蜡烛与家人共度。",
+              "keywords": [
+                "丹麦圣诞季（デンマークのクリスマス）"
+              ],
               "same_type": null,
               "same_label": null,
               "people": [
@@ -1811,8 +1851,7 @@
               "level": 2,
               "text": "埃及圣诞节有一种名为 **卡哈克（カハク）** 的传统点心，是撒满糖粉的传统饼干。",
               "keywords": [
-                "卡哈克（カハク）",
-                "卡哈克（カハク / Kahk）"
+                "卡哈克（カハク）"
               ],
               "same_type": null,
               "same_label": null,
