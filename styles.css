@@ -955,10 +955,55 @@ mark {
 }
 
 .same-title {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-size: 16px;
   font-weight: 800;
   color: var(--ink);
+  line-height: 1.4;
+}
+
+.same-title-jp {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.same-card-summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.same-summary-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.same-expand-hint {
+  color: var(--magenta-dark);
+  font-weight: 700;
+}
+
+.same-card-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #efe4cc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.same-card.collapsed .same-card-body {
+  display: none;
+}
+
+.same-card.collapsed {
+  gap: 0;
 }
 
 .same-desc {

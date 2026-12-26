@@ -3,7 +3,7 @@
     "name": "虾及莎草录",
     "jp_name": "えびぷとパピルス",
     "subtitle": "217find! 花宫初奈广播情报与同款检索站",
-    "updated_at": "2026-12-26 16:10",
+    "updated_at": "2026-12-26 16:15",
     "episode_count": 5,
     "info_episode_count": 5,
     "same_item_count": 16,
@@ -283,6 +283,8 @@
       "image": "./assets/same/142_egg_chicken.jpg",
       "image_verified": true,
       "image_note": "曙产业 レンジでらくチン！ゆでたまご（にわとり型）",
+      "image_credit_label": "曙产业官方商品页",
+      "image_credit_url": "https://www.akebono-sa.co.jp/products/detail/335",
       "sec": 1308,
       "time": "21:48",
       "eps": [
@@ -313,6 +315,8 @@
       "image": "./assets/same/142_sanrio_pill.jpg",
       "image_verified": true,
       "image_note": "DAISO 三丽鸥联名分药盒（8格/隔断/3格参考）",
+      "image_credit_label": "iroironablog 实拍评测",
+      "image_credit_url": "https://iroironablog.com/",
       "sec": 1346,
       "time": "22:26",
       "eps": [
@@ -343,6 +347,8 @@
       "image": "./assets/same/142_gaburichu_peach.jpg",
       "image_verified": true,
       "image_note": "明治チューインガム ガブリチュウ 桃味（网络参考图）",
+      "image_credit_label": "乐天市场商品图参考",
+      "image_credit_url": "https://search.rakuten.co.jp/search/mall/%E3%82%AC%E3%83%96%E3%83%AA%E3%83%81%E3%83%A5%E3%82%A6+%E3%82%82%E3%82%82/",
       "sec": 1356,
       "time": "22:36",
       "eps": [
@@ -373,6 +379,8 @@
       "image": "./assets/same/142_bath_clip.jpg",
       "image_verified": true,
       "image_note": "DAISO 无金属弹簧防锈洗澡发夹（メタルフリーバンス）",
+      "image_credit_label": "ieshigotoo 实拍评测",
+      "image_credit_url": "https://ieshigotoo.com/",
       "sec": 1381,
       "time": "23:01",
       "eps": [
@@ -403,6 +411,8 @@
       "image": "./assets/same/142_shoe_rack.jpg",
       "image_verified": true,
       "image_note": "DAISO 角度可调单只鞋宽叠放鞋架（角度が調整できるシューズラック）",
+      "image_credit_label": "ROOMIE 评测文章",
+      "image_credit_url": "https://www.roomie.jp/",
       "sec": 1405,
       "time": "23:25",
       "eps": [
@@ -574,6 +584,8 @@
       "image": "./assets/same/138_ugg_boots.jpg",
       "image_verified": true,
       "image_note": "UGG 日本官网热卖厚底款参考（Classic Ultra Mini Platform / Tazzelle）",
+      "image_credit_label": "UGG 日本官网",
+      "image_credit_url": "https://www.ugg.com/jp/",
       "sec": 465,
       "time": "07:45",
       "eps": [
@@ -692,6 +704,8 @@
       "image": "./assets/same/138_romand_lip.jpg",
       "image_verified": false,
       "image_note": "rom&nd Juicy Lasting Tint 系列参考图（待审核）",
+      "image_credit_label": "XPRICE 商品参考页",
+      "image_credit_url": "https://www.xprice.co.jp/",
       "sec": 1141,
       "time": "19:01",
       "eps": [
@@ -721,6 +735,8 @@
       "image": "./assets/same/137_sbux_hojicha.jpg",
       "image_verified": false,
       "image_note": "日本星巴克官方 ほうじ茶＆クラシックティーラテ（待审核参考图）",
+      "image_credit_label": "日本星巴克官方菜单页",
+      "image_credit_url": "https://menu.starbucks.co.jp/4524785557185",
       "sec": 187,
       "time": "03:07",
       "eps": [

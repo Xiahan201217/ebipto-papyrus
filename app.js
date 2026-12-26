@@ -12,7 +12,7 @@
     collapsedInfoEps: new Set(),
     selectedSameCat: "all",
     selectedSameEp: "all",
-    hideSameImages: false,
+    expandedSameIds: new Set(),
     selectedSubEp: "all",
     browseSubsAnyway: false,
     subShowLimit: 50,
@@ -338,14 +338,20 @@
       renderSameTab();
     });
 
-    // 同款图片一键折叠 / 展开
-    document.getElementById("toggleSameImgsBtn").addEventListener("click", (e) => {
-      state.hideSameImages = !state.hideSameImages;
-      e.target.textContent = state.hideSameImages ? "显示图片" : "收起图片";
+    // 同款卡片一键全部展开 / 全部收起
+    document.getElementById("toggleAllSameBtn").addEventListener("click", () => {
+      const allIds = state.summary.same_items.map((i) => i.id);
+      const allExpanded =
+        allIds.length > 0 && allIds.every((id) => state.expandedSameIds.has(id));
+      if (allExpanded) {
+        state.expandedSameIds.clear();
+      } else {
+        allIds.forEach((id) => state.expandedSameIds.add(id));
+      }
       renderSameTab();
     });
 
-    // 同款打卡按钮 & 点击查看大图（事件委托）
+    // 同款卡片折叠/展开 & 打卡按钮 & 点击查看大图（事件委托）
     document.getElementById("sameGrid").addEventListener("click", (e) => {
       const thumbWrap = e.target.closest(".same-thumb-wrap");
       if (thumbWrap) {
@@ -353,18 +359,31 @@
         return;
       }
       const btn = e.target.closest(".check-btn");
-      if (!btn) return;
-      const id = btn.dataset.id;
-      if (state.checkedSameIds.has(id)) {
-        state.checkedSameIds.delete(id);
-        showToast("已取消打卡");
-      } else {
-        state.checkedSameIds.add(id);
-        showToast("打卡成功！已保存到本机浏览器");
+      if (btn) {
+        const id = btn.dataset.id;
+        if (state.checkedSameIds.has(id)) {
+          state.checkedSameIds.delete(id);
+          showToast("已取消打卡");
+        } else {
+          state.checkedSameIds.add(id);
+          showToast("打卡成功！已保存到本机浏览器");
+        }
+        saveCheckedIds();
+        updateCheckedCounter();
+        renderSameTab();
+        return;
       }
-      saveCheckedIds();
-      updateCheckedCounter();
-      renderSameTab();
+      if (e.target.closest("a")) return;
+      const summaryEl = e.target.closest(".same-card-summary");
+      if (summaryEl) {
+        const id = summaryEl.dataset.id;
+        if (state.expandedSameIds.has(id)) {
+          state.expandedSameIds.delete(id);
+        } else {
+          state.expandedSameIds.add(id);
+        }
+        renderSameTab();
+      }
     });
 
     const lightbox = document.getElementById("lightbox");
@@ -594,6 +613,14 @@
     }
   }
 
+  function splitBilingualTitle(title) {
+    const m = String(title || "").match(/^(.+?)[（(]([^）)]+)[）)]\s*$/);
+    if (m) {
+      return { zh: m[1].trim(), jp: m[2].trim() };
+    }
+    return { zh: String(title || "").trim(), jp: "" };
+  }
+
   /* ==================== 2. 同款图鉴 ==================== */
   function renderSameTab() {
     const grid = document.getElementById("sameGrid");
@@ -641,25 +668,34 @@
       return;
     }
 
+    const toggleAllSameBtn = document.getElementById("toggleAllSameBtn");
+    if (toggleAllSameBtn) {
+      const allIds = state.summary.same_items.map((i) => i.id);
+      const allExpanded =
+        allIds.length > 0 && allIds.every((id) => state.expandedSameIds.has(id));
+      toggleAllSameBtn.textContent = allExpanded ? "全部收起" : "全部展开";
+    }
+
     grid.innerHTML = items
       .map((item) => {
         const checked = state.checkedSameIds.has(item.id);
+        const isExpanded = state.expandedSameIds.has(item.id);
+        const { zh: titleZh, jp: titleJp } = splitBilingualTitle(item.title);
         const verifyBadge = item.image
           ? item.image_verified
             ? `<span class="verify-badge verified">✓ 已审核同款</span>`
             : `<span class="verify-badge pending">待审核参考图</span>`
           : "";
-        const thumbHtml =
-          item.image && !state.hideSameImages
-            ? `<div class="same-thumb-wrap" data-src="${escapeHtml(item.image)}" data-title="${escapeHtml(
-                item.title + (item.image_note ? " · " + item.image_note : "")
-              )}" title="点击查看大图">
-                ${verifyBadge}
-                <img class="same-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(
-                item.title
-              )}" loading="lazy" />
-              </div>`
-            : "";
+        const thumbHtml = item.image
+          ? `<div class="same-thumb-wrap" data-src="${escapeHtml(item.image)}" data-title="${escapeHtml(
+              item.title + (item.image_note ? " · " + item.image_note : "")
+            )}" title="点击查看大图">
+              ${verifyBadge}
+              <img class="same-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(
+              item.title
+            )}" loading="lazy" />
+            </div>`
+          : "";
         const creditHtml = item.image_credit_label
           ? item.image_credit_url
             ? `<p class="same-credit">引用来源：<a href="${escapeHtml(
@@ -670,6 +706,10 @@
             : `<p class="same-credit">引用来源：${escapeHtml(item.image_credit_label)}</p>`
           : "";
         const mentions = item.mentions && item.mentions.length ? item.mentions : [item];
+        const epsLabel =
+          mentions.length > 1
+            ? `第 ${mentions.map((m) => m.ep).join(" / ")} 回`
+            : `第 ${item.ep} 回`;
         const descHtml =
           mentions.length > 1
             ? `<div class="same-mentions">${mentions
@@ -714,9 +754,8 @@
               </div>`;
 
         return `
-          <article class="same-card ${checked ? "is-checked" : ""}">
-            <div>
-              ${thumbHtml}
+          <article class="same-card ${checked ? "is-checked" : ""} ${isExpanded ? "" : "collapsed"}">
+            <div class="same-card-summary" data-id="${escapeHtml(item.id)}" title="点击展开或收起同款详情">
               <div class="same-card-top">
                 <span class="same-inline-badge badge-${item.category}">${escapeHtml(
                   item.category_label
@@ -727,11 +766,19 @@
                   ${checked ? "✓ 已打卡" : "+ 打卡"}
                 </button>
               </div>
-              <h3 class="same-title">${highlightText(item.title, terms)}</h3>
+              <h3 class="same-title">${highlightText(titleZh, terms)}</h3>
+              ${titleJp ? `<p class="same-title-jp">${highlightText(titleJp, terms)}</p>` : ""}
+              <div class="same-summary-foot">
+                <span>${escapeHtml(epsLabel)}${item.image ? (item.image_verified ? " · ✓已审核图" : " · 待审图") : ""}</span>
+                <span class="same-expand-hint">${isExpanded ? "收起 ▲" : "展开详情 ▼"}</span>
+              </div>
+            </div>
+            <div class="same-card-body">
+              ${thumbHtml}
               ${descHtml}
               ${creditHtml}
+              ${footHtml}
             </div>
-            ${footHtml}
           </article>
         `;
       })
