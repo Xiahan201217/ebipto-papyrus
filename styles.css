@@ -780,6 +780,36 @@ body {
 .badge-spot { background: var(--teal-soft); color: #1f7a75; }
 .badge-item { background: var(--amber-soft); color: #9c650e; }
 
+.same-badges-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.rec-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.rec-hanamiya {
+  background: var(--magenta-soft);
+  color: var(--magenta-dark);
+}
+
+.rec-both {
+  background: #ede7fb;
+  color: #5f42ab;
+}
+
+.rec-listener {
+  background: #e8f1fb;
+  color: #2b6cb0;
+}
+
 .kw-link {
   font-weight: 800;
   color: var(--magenta-dark);

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>虾及莎草录 · えびぷとパピルス | 217find! 情报与同款检索站</title>
   <meta name="description" content="217find! 花宫初奈广播情报、同款图鉴、人脉与双语台词检索站" />
-  <link rel="stylesheet" href="./styles.css?v=20261226-7" />
+  <link rel="stylesheet" href="./styles.css?v=20261226-8" />
 </head>
 <body>
   <div class="page-frame">
@@ -116,6 +116,11 @@
               <button class="chip chip-checked" data-cat="checked">我已打卡 (<span id="checkedCount">0</span>)</button>
             </div>
             <div class="filter-group">
+              <select id="sameRecSelect" class="styled-select" aria-label="推荐来源筛选">
+                <option value="all">全部来源</option>
+                <option value="hanamiya">花宫本人推荐</option>
+                <option value="listener">虾及民推荐</option>
+              </select>
               <select id="sameEpSelect" class="styled-select" aria-label="同款期数筛选">
                 <option value="all">全部期数</option>
               </select>
@@ -186,6 +191,6 @@
     </div>
   </div>
 
-  <script src="./app.js?v=20261226-7"></script>
+  <script src="./app.js?v=20261226-8"></script>
 </body>
 </html>

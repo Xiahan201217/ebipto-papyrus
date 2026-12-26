@@ -12,6 +12,7 @@
     collapsedInfoEps: new Set(),
     selectedSameCat: "all",
     selectedSameEp: "all",
+    selectedSameRec: "all",
     expandedSameIds: new Set(),
     selectedSubEp: "all",
     browseSubsAnyway: false,
@@ -332,6 +333,12 @@
       renderSameTab();
     });
 
+    // 同款推荐来源筛选
+    document.getElementById("sameRecSelect").addEventListener("change", (e) => {
+      state.selectedSameRec = e.target.value;
+      renderSameTab();
+    });
+
     // 同款期数筛选
     document.getElementById("sameEpSelect").addEventListener("change", (e) => {
       state.selectedSameEp = e.target.value;
@@ -632,6 +639,13 @@
       if (state.selectedSameEp !== "all" && !eps.includes(state.selectedSameEp)) {
         return false;
       }
+      const rec = item.recommender || "hanamiya";
+      if (state.selectedSameRec === "hanamiya" && rec === "listener") {
+        return false;
+      }
+      if (state.selectedSameRec === "listener" && rec === "hanamiya") {
+        return false;
+      }
       if (state.selectedSameCat === "checked") {
         if (!state.checkedSameIds.has(item.id)) return false;
       } else if (
@@ -753,14 +767,19 @@
                 }
               </div>`;
 
+        const recType = item.recommender || "hanamiya";
+        const recLabel = item.recommender_label || "花宫本人推荐";
         return `
           <article class="same-card ${checked ? "is-checked" : ""} ${isExpanded ? "" : "collapsed"}">
             <div class="same-card-summary" data-id="${escapeHtml(item.id)}" title="点击展开或收起同款详情">
               ${thumbHtml}
               <div class="same-card-top">
-                <span class="same-inline-badge badge-${item.category}">${escapeHtml(
-                  item.category_label
-                )}</span>
+                <div class="same-badges-left">
+                  <span class="same-inline-badge badge-${item.category}" style="margin-right:0;">${escapeHtml(
+                    item.category_label
+                  )}</span>
+                  <span class="rec-badge rec-${escapeHtml(recType)}">${escapeHtml(recLabel)}</span>
+                </div>
                 <button class="check-btn ${checked ? "checked" : ""}" data-id="${escapeHtml(
                   item.id
                 )}" type="button">
