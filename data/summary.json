@@ -3,7 +3,7 @@
     "name": "虾及莎草录",
     "jp_name": "えびぷとパピルス",
     "subtitle": "217find! 花宫初奈广播情报与同款检索站",
-    "updated_at": "2026-12-26 16:15",
+    "updated_at": "2026-12-26 16:23",
     "episode_count": 5,
     "info_episode_count": 5,
     "same_item_count": 16,
@@ -472,6 +472,11 @@
         "霸王茶姬（CHAGEE）",
         "大红袍茶叶（大紅袍の茶葉）"
       ],
+      "image": "./assets/same/141_chagee_tea.jpg",
+      "image_verified": false,
+      "image_note": "霸王茶姬官方袋泡茶礼盒参考（待审核）",
+      "image_credit_label": "Weee 霸王茶姬商品页",
+      "image_credit_url": "https://www.weee.com/zh/product/CHAGEE-Tea-Bag-Series-Collection-42g/2999150",
       "sec": 83,
       "time": "01:23",
       "eps": [
@@ -499,6 +504,11 @@
         "霸王茶姬（CHAGEE）",
         "霸王茶姬随行杯（CHAGEEタンブラー）"
       ],
+      "image": "./assets/same/141_chagee_tumbler.jpg",
+      "image_verified": false,
+      "image_note": "霸王茶姬官方国风随行杯参考（待审核）",
+      "image_credit_label": "Weee 霸王茶姬商品页",
+      "image_credit_url": "https://www.weee.com/zh/product/CHAGEE-Wild-Gardenia-Lock-Lock-Thermos-Cup/2893888",
       "sec": 83,
       "time": "01:23",
       "eps": [
@@ -528,6 +538,11 @@
         "烤五花肉（サムギョプサル）",
         "盐面包（塩パン）"
       ],
+      "image": "./assets/same/141_salt_bread.jpg",
+      "image_verified": false,
+      "image_note": "韩国首尔人气盐面包名店实拍参考（待审核）",
+      "image_credit_label": "note.com 韩国美食游记",
+      "image_credit_url": "https://note.com/yuuu0316/n/n702d55774358",
       "sec": 167,
       "time": "02:47",
       "eps": [
@@ -554,6 +569,11 @@
       "keywords": [
         "AGF Korea 2026（KINTEX）"
       ],
+      "image": "./assets/same/141_agf_korea.jpg",
+      "image_verified": false,
+      "image_note": "AGF Korea 2026 官方活动主视觉（待审核）",
+      "image_credit_label": "4Gamer 官方报道",
+      "image_credit_url": "https://www.4gamer.net/games/975/G097529/20261105039/",
       "sec": 571,
       "time": "09:31",
       "eps": [
@@ -621,6 +641,11 @@
         "KALDI三文鱼蒜蓉辣油（カルディ 鮭にんにく辣油）",
         "KALDI青蒜辣油（カルディ 青にんにく辣油）"
       ],
+      "image": "./assets/same/138_kaldi_garlic.jpg",
+      "image_verified": false,
+      "image_note": "KALDI 官方 青いにんにく辣油 青唐辛子（待审核）",
+      "image_credit_label": "KALDI 官方网店",
+      "image_credit_url": "https://www.kaldi.co.jp/ec/pro/disp/1/4515996937644",
       "sec": 770,
       "time": "12:50",
       "eps": [
@@ -647,6 +672,11 @@
       "keywords": [
         "自带插头的二合一充电宝（コンセント一体型モバイルバッテリー）"
       ],
+      "image": "./assets/same/138_powerbank.jpg",
+      "image_verified": false,
+      "image_note": "Anker PowerCore Fusion 插头一体Type-C充电宝参考（待审核）",
+      "image_credit_label": "AV Watch 评测文章",
+      "image_credit_url": "https://av.watch.impress.co.jp/docs/news/1577708.html",
       "sec": 817,
       "time": "13:37",
       "eps": [
@@ -673,6 +703,11 @@
       "keywords": [
         "润喉加湿口罩（のどぬ〜る ぬれマスク 就寝用）"
       ],
+      "image": "./assets/same/138_wet_mask.jpg",
+      "image_verified": false,
+      "image_note": "小林制药 のどぬ〜る ぬれマスク（待审核参考图）",
+      "image_credit_label": "松本清乐天官方店",
+      "image_credit_url": "https://item.rakuten.co.jp/matsukiyo/4987072031346/",
       "sec": 986,
       "time": "16:26",
       "eps": [
