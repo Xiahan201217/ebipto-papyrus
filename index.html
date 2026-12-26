@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>虾及莎草录 · えびぷとパピルス | 217find! 情报与同款检索站</title>
+  <meta name="description" content="217find! 花宫初奈广播情报、同款图鉴、人脉与双语台词检索站" />
+  <link rel="stylesheet" href="./styles.css?v=20261226" />
+</head>
+<body>
+  <div class="page-frame">
+    <div class="papyrus-shell">
+      <!-- 顶部神殿横梁装饰 -->
+      <div class="temple-beam top-beam" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <!-- 顶部主视觉区 -->
+      <header class="hero">
+        <div class="ribbon-wrap">
+          <div class="ribbon">217find! Hanamiya Nina Radio Archive</div>
+        </div>
+        <h1 class="site-title">
+          <span class="hieroglyph-ornament" aria-hidden="true">𓋹</span>
+          <span class="title-main">虾及莎草录</span>
+          <span class="hieroglyph-ornament" aria-hidden="true">𓋹</span>
+        </h1>
+        <p class="site-subtitle">～ えびぷとパピルス ～</p>
+        <p class="site-desc">花宫初奈广播情报 · 同款图鉴 · 虾及国人脉 · 双语台词检索</p>
+
+        <!-- 数据统计胶囊 -->
+        <div class="stats-bar" id="statsBar">
+          <span class="stat-pill">收录 <strong id="statEp">-</strong> 期</span>
+          <span class="stat-pill">情报 <strong id="statInfo">-</strong> 期</span>
+          <span class="stat-pill">同款 <strong id="statSame">-</strong> 件</span>
+          <span class="stat-pill">台词 <strong id="statSub">-</strong> 句</span>
+        </div>
+
+        <!-- 官方应援与直达入口 -->
+        <div class="official-support-bar">
+          <span class="support-notice">仅供同好交流，有能力请入会支持官方节目</span>
+          <div class="official-links">
+            <a class="official-link" href="https://audee-membership.jp/hanamiya-nina/" target="_blank" rel="noopener noreferrer">广播官网（入会支持）</a>
+            <a class="official-link" href="https://www.tfm.co.jp/f/217/message" target="_blank" rel="noopener noreferrer">节目投稿入口</a>
+            <a class="official-link" href="https://x.com/hanamiya_nina" target="_blank" rel="noopener noreferrer">花宫初奈 X 主页</a>
+          </div>
+        </div>
+
+        <!-- 全局搜索栏 -->
+        <div class="search-box-wrap">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            <input
+              id="globalSearch"
+              type="search"
+              placeholder="搜中文或日文关键词（如：大创、ダイソー、桃子、韩国、芭蕾）..."
+              autocomplete="off"
+            />
+            <button id="clearSearchBtn" class="clear-btn hidden" type="button" title="清空搜索">×</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 主导航标签栏 -->
+      <nav class="main-tabs" role="tablist" aria-label="功能分区">
+        <button class="tab-btn active" data-tab="info" role="tab" aria-selected="true">
+          <span class="tab-dot dot-magenta"></span>情报卷宗
+        </button>
+        <button class="tab-btn" data-tab="same" role="tab" aria-selected="false">
+          <span class="tab-dot dot-pink"></span>同款图鉴
+        </button>
+        <button class="tab-btn" data-tab="subtitles" role="tab" aria-selected="false">
+          <span class="tab-dot dot-teal"></span>台词搜原声
+        </button>
+        <button class="tab-btn" data-tab="people" role="tab" aria-selected="false">
+          <span class="tab-dot dot-lavender"></span>人脉图鉴
+        </button>
+      </nav>
+
+      <!-- 主内容区 -->
+      <main class="content-area">
+        <!-- 1. 情报卷宗 -->
+        <section id="panel-info" class="tab-panel active">
+          <div class="filter-toolbar">
+            <div class="filter-group">
+              <span class="filter-label">按环节筛选：</span>
+              <div class="chip-list" id="sectionFilterChips"></div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">期数：</span>
+              <select id="infoEpSelect" class="styled-select">
+                <option value="all">全部期数</option>
+              </select>
+              <button id="toggleAllInfoBtn" class="action-btn secondary" type="button">
+                全部收起
+              </button>
+            </div>
+          </div>
+          <div id="infoList" class="card-stack"></div>
+        </section>
+
+        <!-- 2. 同款图鉴 -->
+        <section id="panel-same" class="tab-panel">
+          <div class="filter-toolbar same-toolbar">
+            <div class="chip-list" id="sameCategoryChips">
+              <button class="chip active" data-cat="all">全部同款</button>
+              <button class="chip" data-cat="food">食品 / 饮品</button>
+              <button class="chip" data-cat="spot">打卡点</button>
+              <button class="chip" data-cat="item">用品 / 杂物</button>
+              <button class="chip chip-checked" data-cat="checked">我已打卡 (<span id="checkedCount">0</span>)</button>
+            </div>
+            <div class="filter-group">
+              <select id="sameEpSelect" class="styled-select" aria-label="同款期数筛选">
+                <option value="all">全部期数</option>
+              </select>
+              <button id="toggleSameImgsBtn" class="action-btn secondary" type="button">
+                收起图片
+              </button>
+              <button id="copyChecklistBtn" class="action-btn secondary" type="button">
+                复制我的打卡清单
+              </button>
+            </div>
+          </div>
+          <p class="local-note">说明：同款配图均为网络检索整理，仅供参考，请以实物及节目原话为准。点击卡片上的「打卡」可记录已买/已去过的同款（仅保存在本机浏览器，无需登录）。</p>
+          <div id="sameGrid" class="same-grid"></div>
+        </section>
+
+        <!-- 3. 台词搜原声 -->
+        <section id="panel-subtitles" class="tab-panel">
+          <div class="filter-toolbar">
+            <div class="filter-group">
+              <span class="filter-label">筛选期数：</span>
+              <select id="subEpSelect" class="styled-select">
+                <option value="all">全部期数</option>
+              </select>
+            </div>
+            <div class="sub-status" id="subStatus"></div>
+          </div>
+          <p class="local-note">说明：当前字幕仅人工审校了中文部分，附带的日文原文为 AI 听写结果，大概率存在错漏，仅供检索与参考。</p>
+          <div id="subList" class="sub-list"></div>
+        </section>
+
+        <!-- 4. 虾及国人脉图鉴 -->
+        <section id="panel-people" class="tab-panel">
+          <div class="people-grid" id="peopleGrid"></div>
+          <div id="peopleDetail" class="people-detail"></div>
+        </section>
+      </main>
+
+      <!-- 页脚 -->
+      <footer class="site-footer">
+        <p class="footer-support">本站为非盈利同好整理站，仅供交流与检索使用，<strong>有能力请务必前往官方入会支持花宫初奈</strong>。</p>
+        <div class="footer-links">
+          <a href="https://audee-membership.jp/hanamiya-nina/" target="_blank" rel="noopener noreferrer">217find! 官方广播站（入会支持）</a>
+          <span>·</span>
+          <a href="https://www.tfm.co.jp/f/217/message" target="_blank" rel="noopener noreferrer">节目来信投稿入口</a>
+          <span>·</span>
+          <a href="https://x.com/hanamiya_nina" target="_blank" rel="noopener noreferrer">花宫初奈官方 X</a>
+        </div>
+        <p class="footer-meta">制作与维护：夏寒シャハンー（借助Gemini Neon） · 数据更新于 <span id="updatedAt">-</span> · 纯静态检索站，零追踪零广告</p>
+      </footer>
+
+      <!-- 底部神殿石基装饰 -->
+      <div class="temple-beam bottom-beam" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示浮层 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 同款大图灯箱 -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="同款大图预览">
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="" />
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script src="./app.js?v=20261226"></script>
+</body>
+</html>

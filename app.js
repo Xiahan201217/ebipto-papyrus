@@ -1,0 +1,926 @@
+(() => {
+  const CHECKED_STORAGE_KEY = "ebipto_papyrus_checked_same_v1";
+
+  const state = {
+    summary: null,
+    subtitles: null,
+    subtitlesLoading: false,
+    activeTab: "info",
+    query: "",
+    selectedSection: "all",
+    selectedInfoEp: "all",
+    collapsedInfoEps: new Set(),
+    selectedSameCat: "all",
+    selectedSameEp: "all",
+    hideSameImages: false,
+    selectedSubEp: "all",
+    browseSubsAnyway: false,
+    subShowLimit: 50,
+    selectedPersonId: null,
+    checkedSameIds: new Set(loadCheckedIds()),
+  };
+
+  function loadCheckedIds() {
+    try {
+      const raw = localStorage.getItem(CHECKED_STORAGE_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCheckedIds() {
+    try {
+      localStorage.setItem(
+        CHECKED_STORAGE_KEY,
+        JSON.stringify(Array.from(state.checkedSameIds))
+      );
+    } catch {
+      // 忽略无痕模式存储限制
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getSearchTerms() {
+    return state.query
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function matchesTerms(text, terms) {
+    if (!terms.length) return true;
+    const lower = String(text).toLowerCase();
+    return terms.every((t) => lower.includes(t));
+  }
+
+  function highlightText(rawText, terms) {
+    let html = escapeHtml(rawText);
+    if (!terms.length) return html;
+    terms.forEach((term) => {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`(${escaped})`, "gi");
+      html = html.replace(re, "<mark>$1</mark>");
+    });
+    return html;
+  }
+
+  // 把 **关键词** 渲染成可点击联动的标签，同时高亮搜索词
+  function renderRichText(rawText, terms) {
+    const parts = String(rawText).split(/(\*\*[^*]+\*\*)/g);
+    return parts
+      .map((part) => {
+        if (part.startsWith("**") && part.endsWith("**")) {
+          const inner = part.slice(2, -2);
+          const safeAttr = escapeHtml(inner.split("（")[0].trim());
+          return `<span class="kw-link" data-kw="${safeAttr}" title="点击搜索「${safeAttr}」">${highlightText(
+            inner,
+            terms
+          )}</span>`;
+        }
+        return highlightText(part, terms);
+      })
+      .join("");
+  }
+
+  function getBiliUrl(epNum, sec = 0) {
+    const ep = state.summary?.episodes?.find((e) => e.ep === epNum);
+    if (!ep || !ep.bvid) return null;
+    const base = `https://www.bilibili.com/video/${ep.bvid}`;
+    const params = [];
+    if (ep.p && ep.p > 1) {
+      params.push(`p=${ep.p}`);
+    }
+    if (sec > 0) {
+      // 提前 2 秒缓冲，防止刚跳过去切掉半句话
+      const buffered = Math.max(0, sec - 2);
+      params.push(`t=${buffered}`);
+    }
+    return params.length ? `${base}?${params.join("&")}` : base;
+  }
+
+  function renderBiliButton(epNum, sec = 0, label = "去 B 站看正片") {
+    const url = getBiliUrl(epNum, sec);
+    if (url) {
+      return `<a class="bili-btn" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    }
+    return `<span class="bili-btn disabled" title="在 episodes_meta.json 填入该期 B 站 BV 号后即可一键空降">待关联 B 站链接</span>`;
+  }
+
+  async function init() {
+    try {
+      const res = await fetch("./data/summary.json");
+      if (!res.ok) throw new Error("无法读取 summary.json");
+      state.summary = await res.json();
+    } catch (err) {
+      document.querySelector(".content-area").innerHTML =
+        `<div class="empty-state">数据加载失败：${escapeHtml(err.message)}</div>`;
+      return;
+    }
+
+    // 默认全部收起情报卡片，打开页面呈现清爽的期数目录
+    state.summary.episodes.forEach((e) => {
+      if (e.has_info) state.collapsedInfoEps.add(e.ep);
+    });
+
+    renderHeaderStats();
+    populateEpisodeSelects();
+    renderSectionFilters();
+    bindEvents();
+    updateCheckedCounter();
+    renderActiveTab();
+  }
+
+  function renderHeaderStats() {
+    const s = state.summary.site;
+    document.getElementById("statEp").textContent = s.episode_count;
+    document.getElementById("statInfo").textContent = s.info_episode_count;
+    document.getElementById("statSame").textContent = s.same_item_count;
+    document.getElementById("statSub").textContent = s.subtitle_line_count;
+    document.getElementById("updatedAt").textContent = s.updated_at;
+  }
+
+  function populateEpisodeSelects() {
+    const eps = state.summary.episodes;
+    const options =
+      `<option value="all">全部期数（共 ${eps.length} 期）</option>` +
+      eps.map((e) => `<option value="${e.ep}">第 ${e.ep} 回</option>`).join("");
+    document.getElementById("infoEpSelect").innerHTML = options;
+    document.getElementById("sameEpSelect").innerHTML = options;
+    document.getElementById("subEpSelect").innerHTML = options;
+  }
+
+  function renderSectionFilters() {
+    const wrap = document.getElementById("sectionFilterChips");
+    const list = state.summary.section_filters;
+    wrap.innerHTML =
+      `<button class="chip active" data-sec="all">全部环节</button>` +
+      list
+        .map(
+          (s) =>
+            `<button class="chip" data-sec="${escapeHtml(s.name)}">${escapeHtml(
+              s.name
+            )}</button>`
+        )
+        .join("");
+  }
+
+  function bindEvents() {
+    const searchInput = document.getElementById("globalSearch");
+    const clearBtn = document.getElementById("clearSearchBtn");
+
+    searchInput.addEventListener("input", () => {
+      state.query = searchInput.value;
+      clearBtn.classList.toggle("hidden", !state.query.trim());
+      renderActiveTab();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.query = "";
+      clearBtn.classList.add("hidden");
+      renderActiveTab();
+      searchInput.focus();
+    });
+
+    // 热门词 & 正文关键词点击联动 & 全局空状态快捷按钮
+    document.body.addEventListener("click", (e) => {
+      if (e.target.closest(".clear-global-query-btn")) {
+        searchInput.value = "";
+        state.query = "";
+        clearBtn.classList.add("hidden");
+        renderActiveTab();
+        return;
+      }
+      if (e.target.closest(".jump-to-subs-btn")) {
+        state.activeTab = "subtitles";
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const active = b.dataset.tab === "subtitles";
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === "panel-subtitles");
+        });
+        renderSubtitlesTab();
+        return;
+      }
+      const kwTarget = e.target.closest("[data-kw]");
+      if (kwTarget) {
+        const kw = kwTarget.getAttribute("data-kw");
+        searchInput.value = kw;
+        state.query = kw;
+        clearBtn.classList.remove("hidden");
+        renderActiveTab();
+        window.scrollTo({ top: 180, behavior: "smooth" });
+      }
+    });
+
+    // 主导航 Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const active = b.dataset.tab === tab;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === `panel-${tab}`);
+        });
+        renderActiveTab();
+      });
+    });
+
+    // 情报环节筛选
+    document.getElementById("sectionFilterChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      state.selectedSection = chip.dataset.sec;
+      document
+        .querySelectorAll("#sectionFilterChips .chip")
+        .forEach((c) => c.classList.toggle("active", c === chip));
+      renderInfoTab();
+    });
+
+    document.getElementById("infoEpSelect").addEventListener("change", (e) => {
+      state.selectedInfoEp = e.target.value;
+      renderInfoTab();
+    });
+
+    // 情报全部收起 / 展开
+    document.getElementById("toggleAllInfoBtn").addEventListener("click", () => {
+      const infoEps = state.summary.episodes.filter((e) => e.has_info).map((e) => e.ep);
+      const allCollapsed =
+        infoEps.length > 0 && infoEps.every((ep) => state.collapsedInfoEps.has(ep));
+      if (allCollapsed) {
+        state.collapsedInfoEps.clear();
+      } else {
+        infoEps.forEach((ep) => state.collapsedInfoEps.add(ep));
+      }
+      renderInfoTab();
+    });
+
+    // 单期情报折叠（事件委托）
+    document.getElementById("infoList").addEventListener("click", (e) => {
+      if (e.target.closest("a.bili-btn")) return;
+      const head = e.target.closest(".ep-card-head");
+      if (!head) return;
+      const ep = head.dataset.ep;
+      if (state.collapsedInfoEps.has(ep)) {
+        state.collapsedInfoEps.delete(ep);
+      } else {
+        state.collapsedInfoEps.add(ep);
+      }
+      renderInfoTab();
+    });
+
+    // 同款分类筛选
+    document.getElementById("sameCategoryChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      state.selectedSameCat = chip.dataset.cat;
+      document
+        .querySelectorAll("#sameCategoryChips .chip")
+        .forEach((c) => c.classList.toggle("active", c === chip));
+      renderSameTab();
+    });
+
+    // 同款期数筛选
+    document.getElementById("sameEpSelect").addEventListener("change", (e) => {
+      state.selectedSameEp = e.target.value;
+      renderSameTab();
+    });
+
+    // 同款图片一键折叠 / 展开
+    document.getElementById("toggleSameImgsBtn").addEventListener("click", (e) => {
+      state.hideSameImages = !state.hideSameImages;
+      e.target.textContent = state.hideSameImages ? "显示图片" : "收起图片";
+      renderSameTab();
+    });
+
+    // 同款打卡按钮 & 点击查看大图（事件委托）
+    document.getElementById("sameGrid").addEventListener("click", (e) => {
+      const thumbWrap = e.target.closest(".same-thumb-wrap");
+      if (thumbWrap) {
+        openLightbox(thumbWrap.dataset.src, thumbWrap.dataset.title);
+        return;
+      }
+      const btn = e.target.closest(".check-btn");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (state.checkedSameIds.has(id)) {
+        state.checkedSameIds.delete(id);
+        showToast("已取消打卡");
+      } else {
+        state.checkedSameIds.add(id);
+        showToast("打卡成功！已保存到本机浏览器");
+      }
+      saveCheckedIds();
+      updateCheckedCounter();
+      renderSameTab();
+    });
+
+    const lightbox = document.getElementById("lightbox");
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") lightbox.classList.remove("open");
+    });
+
+    // 一键复制打卡清单
+    document.getElementById("copyChecklistBtn").addEventListener("click", async () => {
+      const checkedItems = state.summary.same_items.filter((item) =>
+        state.checkedSameIds.has(item.id)
+      );
+      if (!checkedItems.length) {
+        showToast("你还没有勾选任何同款哦，先点卡片上的「打卡」试试！");
+        return;
+      }
+      const lines = [
+        "【虾及莎草录 · 我的花宫同款打卡清单】",
+        ...checkedItems.map(
+          (i, idx) => `${idx + 1}. [${i.category_label}] ${i.title}（第${i.ep}回）`
+        ),
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        showToast(`已复制 ${checkedItems.length} 条打卡清单，快去发群分享吧！`);
+      } catch {
+        showToast("浏览器限制了自动复制，请手动复制");
+      }
+    });
+
+    // 台词期数筛选
+    document.getElementById("subEpSelect").addEventListener("change", (e) => {
+      state.selectedSubEp = e.target.value;
+      state.subShowLimit = 50;
+      renderSubtitlesTab();
+    });
+
+    // 台词引导页按钮（按需浏览 / 加载更多）
+    document.getElementById("subList").addEventListener("click", (e) => {
+      if (e.target.closest("#browseSubsBtn")) {
+        state.browseSubsAnyway = true;
+        state.subShowLimit = 50;
+        renderSubtitlesTab();
+        return;
+      }
+      if (e.target.closest("#loadMoreSubsBtn")) {
+        state.subShowLimit += 50;
+        renderSubtitlesTab();
+      }
+    });
+
+    // 人脉卡片点击 & 清空关键词只看该人物按钮
+    document.getElementById("peopleGrid").addEventListener("click", (e) => {
+      const card = e.target.closest(".person-card");
+      if (!card) return;
+      state.selectedPersonId = card.dataset.pid;
+      renderPeopleTab();
+    });
+
+    document.getElementById("peopleDetail").addEventListener("click", (e) => {
+      if (e.target.closest(".clear-person-query-btn")) {
+        searchInput.value = "";
+        state.query = "";
+        clearBtn.classList.add("hidden");
+        renderPeopleTab();
+      }
+    });
+  }
+
+  function openLightbox(src, title) {
+    const lb = document.getElementById("lightbox");
+    const img = document.getElementById("lightboxImg");
+    const cap = document.getElementById("lightboxCaption");
+    img.src = src;
+    img.alt = title;
+    cap.textContent = title;
+    lb.classList.add("open");
+  }
+
+  function updateCheckedCounter() {
+    document.getElementById("checkedCount").textContent = state.checkedSameIds.size;
+  }
+
+  function renderActiveTab() {
+    if (state.activeTab === "info") renderInfoTab();
+    else if (state.activeTab === "same") renderSameTab();
+    else if (state.activeTab === "subtitles") renderSubtitlesTab();
+    else if (state.activeTab === "people") renderPeopleTab();
+  }
+
+  /* ==================== 1. 情报卷宗 ==================== */
+  function renderInfoTab() {
+    const container = document.getElementById("infoList");
+    const terms = getSearchTerms();
+
+    const filteredEpisodes = state.summary.episodes.filter((ep) => {
+      if (!ep.has_info) return false;
+      if (state.selectedInfoEp !== "all" && ep.ep !== state.selectedInfoEp) return false;
+      return true;
+    });
+
+    const cardsHtml = [];
+
+    filteredEpisodes.forEach((ep) => {
+      const matchedSections = [];
+      ep.sections.forEach((sec) => {
+        const secCat = sec.category || sec.section;
+        if (state.selectedSection !== "all" && secCat !== state.selectedSection) {
+          return;
+        }
+        const matchedEntries = sec.entries.filter((entry) =>
+          matchesTerms(`${sec.section} ${entry.text} ${entry.same_label || ""}`, terms)
+        );
+        if (matchedEntries.length) {
+          matchedSections.push({ section: sec.section, entries: matchedEntries });
+        }
+      });
+
+      if (!matchedSections.length) return;
+
+      const timelineHtml = ep.timeline.length
+        ? `
+          <details class="timeline-details">
+            <summary>展开本期时间轴目录（共 ${ep.timeline.length} 节）</summary>
+            <div class="timeline-grid">
+              ${ep.timeline
+                .map((item) => {
+                  const url = getBiliUrl(ep.ep, item.sec);
+                  if (url) {
+                    return `<a class="timeline-row" href="${url}" target="_blank" rel="noopener noreferrer">
+                      <span class="time-code">${item.time}</span>
+                      <span>${escapeHtml(item.title)}</span>
+                    </a>`;
+                  }
+                  return `<div class="timeline-row">
+                    <span class="time-code">${item.time}</span>
+                    <span>${escapeHtml(item.title)}</span>
+                  </div>`;
+                })
+                .join("")}
+            </div>
+          </details>
+        `
+        : "";
+
+      const sectionsHtml = matchedSections
+        .map(
+          (sec) => `
+          <div class="section-block">
+            <h3 class="section-title">${escapeHtml(sec.section)}</h3>
+            <ul class="entry-list">
+              ${sec.entries
+                .map((entry) => {
+                  const badge = entry.same_type
+                    ? `<span class="same-inline-badge badge-${entry.same_type}">${escapeHtml(
+                        entry.same_label
+                      )}</span>`
+                    : "";
+                  return `<li class="entry-item ${entry.level === 2 ? "sub-level" : ""}">
+                    ${badge}${renderRichText(entry.text, terms)}
+                  </li>`;
+                })
+                .join("")}
+            </ul>
+          </div>
+        `
+        )
+        .join("");
+
+      const isCollapsed =
+        !terms.length &&
+        state.selectedInfoEp === "all" &&
+        state.collapsedInfoEps.has(ep.ep);
+      cardsHtml.push(`
+        <article class="ep-card ${isCollapsed ? "collapsed" : ""}">
+          <div class="ep-card-head" data-ep="${ep.ep}" title="点击收起或展开本期情报">
+            <div class="ep-head-left">
+              <span class="ep-badge">第 ${ep.ep} 回</span>
+              <h2 class="ep-title">${escapeHtml(ep.title)}</h2>
+              ${ep.air_date ? `<span class="ep-date">${escapeHtml(ep.air_date)}</span>` : ""}
+            </div>
+            <div class="ep-head-right">
+              ${renderBiliButton(ep.ep, 0, "去 B 站看正片")}
+              <button class="ep-collapse-btn" type="button">${isCollapsed ? "展开 ▼" : "收起 ▲"}</button>
+            </div>
+          </div>
+          <div class="ep-collapsible">
+            ${timelineHtml}
+            <div class="ep-body">${sectionsHtml}</div>
+          </div>
+        </article>
+      `);
+    });
+
+    const toggleAllBtn = document.getElementById("toggleAllInfoBtn");
+    if (toggleAllBtn) {
+      const infoEps = state.summary.episodes.filter((e) => e.has_info).map((e) => e.ep);
+      const allCollapsed =
+        infoEps.length > 0 && infoEps.every((ep) => state.collapsedInfoEps.has(ep));
+      toggleAllBtn.textContent = allCollapsed ? "全部展开" : "全部收起";
+    }
+
+    const rawQuery = state.query.trim();
+    if (cardsHtml.length) {
+      container.innerHTML = cardsHtml.join("");
+    } else if (rawQuery) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p style="margin:0 0 12px;">
+            当前筛选条件下，没有找到包含关键词「<strong>${escapeHtml(rawQuery)}</strong>」的情报记录。
+          </p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+            <button class="action-btn secondary clear-global-query-btn" type="button">
+              清空关键词「${escapeHtml(rawQuery)}」，查看全部情报
+            </button>
+            <button class="action-btn secondary jump-to-subs-btn" type="button">
+              去「台词搜原声」搜「${escapeHtml(rawQuery)}」
+            </button>
+          </div>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `<div class="empty-state">当前筛选条件下暂无情报记录。</div>`;
+    }
+  }
+
+  /* ==================== 2. 同款图鉴 ==================== */
+  function renderSameTab() {
+    const grid = document.getElementById("sameGrid");
+    const terms = getSearchTerms();
+
+    const rawQuery = state.query.trim();
+    const scopedItems = state.summary.same_items.filter((item) => {
+      if (state.selectedSameEp !== "all" && item.ep !== state.selectedSameEp) {
+        return false;
+      }
+      if (state.selectedSameCat === "checked") {
+        if (!state.checkedSameIds.has(item.id)) return false;
+      } else if (
+        state.selectedSameCat !== "all" &&
+        item.category !== state.selectedSameCat
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    const items = scopedItems.filter((item) =>
+      matchesTerms(`${item.title} ${item.text} ${item.category_label}`, terms)
+    );
+
+    if (!items.length) {
+      if (rawQuery && scopedItems.length) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="margin:0 0 12px;">
+              当前分类/期数下共有 <strong>${scopedItems.length}</strong> 件同款，但没有包含关键词「<strong>${escapeHtml(
+          rawQuery
+        )}</strong>」的同款记录。
+            </p>
+            <button class="action-btn secondary clear-global-query-btn" type="button">
+              清空关键词「${escapeHtml(rawQuery)}」，查看全部 ${scopedItems.length} 件同款
+            </button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">当前筛选条件下暂无同款记录。</div>`;
+      }
+      return;
+    }
+
+    grid.innerHTML = items
+      .map((item) => {
+        const checked = state.checkedSameIds.has(item.id);
+        const verifyBadge = item.image
+          ? item.image_verified
+            ? `<span class="verify-badge verified">✓ 已审核同款</span>`
+            : `<span class="verify-badge pending">待审核参考图</span>`
+          : "";
+        const thumbHtml =
+          item.image && !state.hideSameImages
+            ? `<div class="same-thumb-wrap" data-src="${escapeHtml(item.image)}" data-title="${escapeHtml(
+                item.title + (item.image_note ? " · " + item.image_note : "")
+              )}" title="点击查看大图">
+                ${verifyBadge}
+                <img class="same-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(
+                item.title
+              )}" loading="lazy" />
+              </div>`
+            : "";
+        return `
+          <article class="same-card ${checked ? "is-checked" : ""}">
+            <div>
+              ${thumbHtml}
+              <div class="same-card-top">
+                <span class="same-inline-badge badge-${item.category}">${escapeHtml(
+                  item.category_label
+                )}</span>
+                <button class="check-btn ${checked ? "checked" : ""}" data-id="${escapeHtml(
+                  item.id
+                )}" type="button">
+                  ${checked ? "✓ 已打卡" : "+ 打卡"}
+                </button>
+              </div>
+              <h3 class="same-title">${highlightText(item.title, terms)}</h3>
+              <p class="same-desc">${renderRichText(item.text, terms)}</p>
+            </div>
+            <div class="same-foot">
+              <span>出自 <strong>第 ${item.ep} 回</strong> · ${escapeHtml(item.section)}</span>
+              ${
+                getBiliUrl(item.ep, item.sec || 0)
+                  ? renderBiliButton(
+                      item.ep,
+                      item.sec || 0,
+                      item.time ? `空降原声 ${item.time}` : "看这期"
+                    )
+                  : ""
+              }
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  /* ==================== 3. 台词搜原声 ==================== */
+  async function ensureSubtitlesLoaded() {
+    if (state.subtitles) return true;
+    if (state.subtitlesLoading) return false;
+    state.subtitlesLoading = true;
+    document.getElementById("subList").innerHTML =
+      `<div class="empty-state">正在展开双语台词卷轴，请稍候...</div>`;
+    try {
+      const res = await fetch("./data/subtitles.json");
+      if (!res.ok) throw new Error("台词数据读取失败");
+      const data = await res.json();
+      state.subtitles = data.lines || [];
+      return true;
+    } catch (err) {
+      document.getElementById("subList").innerHTML =
+        `<div class="empty-state">加载失败：${escapeHtml(err.message)}</div>`;
+      return false;
+    } finally {
+      state.subtitlesLoading = false;
+    }
+  }
+
+  async function renderSubtitlesTab() {
+    const ok = await ensureSubtitlesLoaded();
+    if (!ok) return;
+
+    const terms = getSearchTerms();
+    const listEl = document.getElementById("subList");
+    const statusEl = document.getElementById("subStatus");
+
+    const epScopedTotal =
+      state.selectedSubEp === "all"
+        ? state.subtitles.length
+        : state.subtitles.filter((l) => l.ep === state.selectedSubEp).length;
+
+    // 没输入关键词且未主动点击浏览时，展示清爽引导页，避免铺出成百上千条冗余台词
+    if (!terms.length && !state.browseSubsAnyway) {
+      statusEl.textContent = `已收录 ${epScopedTotal} 句双语台词，输入关键词即可秒搜空降`;
+      listEl.innerHTML = `
+        <div class="sub-guide-card">
+          <h3 class="sub-guide-title">输入关键词，瞬间定位具体哪一期、几分几秒</h3>
+          <p class="sub-guide-desc">
+            平时不自动铺开全部台词，避免几十期时列表太长。在顶部搜索框输入中文或日文（支持空格组合），即可精准匹配并一键空降 B 站对应秒数。
+          </p>
+          <div class="sub-guide-samples">
+            <button class="hot-tag" type="button" data-kw="桃子">试搜：桃子</button>
+            <button class="hot-tag" type="button" data-kw="大创">试搜：大创</button>
+            <button class="hot-tag" type="button" data-kw="冰箱">试搜：冰箱</button>
+            <button class="hot-tag" type="button" data-kw="芭蕾">试搜：芭蕾</button>
+            <button class="hot-tag" type="button" data-kw="ダイソー">试搜：ダイソー</button>
+          </div>
+          <button id="browseSubsBtn" class="action-btn secondary" type="button">
+            仍要按顺序浏览台词（共 ${epScopedTotal} 句）
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const filtered = [];
+    for (let i = 0; i < state.subtitles.length; i++) {
+      const line = state.subtitles[i];
+      if (state.selectedSubEp !== "all" && line.ep !== state.selectedSubEp) continue;
+      if (!matchesTerms(`${line.zh} ${line.jp} ${line.sp}`, terms)) continue;
+      filtered.push({ line, idx: i });
+    }
+
+    const shown = filtered.slice(0, state.subShowLimit);
+    statusEl.textContent = terms.length
+      ? `共精准找到 ${filtered.length} 句匹配台词${filtered.length > shown.length ? `（已展示前 ${shown.length} 句）` : ""}`
+      : `按顺序浏览模式：共 ${filtered.length} 句（已展示前 ${shown.length} 句）`;
+
+    if (!shown.length) {
+      const rawQuery = state.query.trim();
+      listEl.innerHTML = rawQuery
+        ? `<div class="empty-state">
+            <p style="margin:0 0 12px;">当前期数下没有包含关键词「<strong>${escapeHtml(
+              rawQuery
+            )}</strong>」的台词。</p>
+            <button class="action-btn secondary clear-global-query-btn" type="button">
+              清空关键词「${escapeHtml(rawQuery)}」
+            </button>
+          </div>`
+        : `<div class="empty-state">当前期数下暂无台词记录。</div>`;
+      return;
+    }
+
+    const cardsHtml = shown
+      .map(({ line, idx }) => {
+        const prev = state.subtitles[idx - 1];
+        const next = state.subtitles[idx + 1];
+        const ctxRows = [];
+        if (prev && prev.ep === line.ep) {
+          ctxRows.push(`<div>上句 [${prev.t}]：${escapeHtml(prev.zh)}</div>`);
+        }
+        if (next && next.ep === line.ep) {
+          ctxRows.push(`<div>下句 [${next.t}]：${escapeHtml(next.zh)}</div>`);
+        }
+
+        const jumpBtn = getBiliUrl(line.ep, line.s)
+          ? renderBiliButton(line.ep, line.s, `空降 B 站 ${line.t}`)
+          : `<span class="bili-btn disabled">第${line.ep}回 ${line.t}</span>`;
+
+        return `
+          <article class="sub-card">
+            <div class="sub-meta">
+              <div class="sub-meta-left">
+                <span class="ep-badge">第 ${line.ep} 回</span>
+                <span class="time-code">${line.t}</span>
+                <span class="speaker-tag">${escapeHtml(line.sp)}</span>
+              </div>
+              ${jumpBtn}
+            </div>
+            <p class="sub-zh">${highlightText(line.zh, terms)}</p>
+            ${line.jp ? `<p class="sub-jp">${highlightText(line.jp, terms)}</p>` : ""}
+            ${
+              ctxRows.length
+                ? `<details class="sub-context">
+                    <summary class="context-toggle">查看前后句语境</summary>
+                    <div style="margin-top:6px;">${ctxRows.join("")}</div>
+                  </details>`
+                : ""
+            }
+          </article>
+        `;
+      })
+      .join("");
+
+    const loadMoreHtml =
+      filtered.length > shown.length
+        ? `<div style="text-align:center;margin-top:12px;">
+            <button id="loadMoreSubsBtn" class="action-btn secondary" type="button">
+              加载更多台词（还剩 ${filtered.length - shown.length} 句）
+            </button>
+          </div>`
+        : "";
+
+    listEl.innerHTML = cardsHtml + loadMoreHtml;
+  }
+
+  /* ==================== 4. 虾及国人脉图鉴 ==================== */
+  async function renderPeopleTab() {
+    const grid = document.getElementById("peopleGrid");
+    const detail = document.getElementById("peopleDetail");
+    const people = state.summary.people;
+
+    if (!state.selectedPersonId && people.length) {
+      // 默认选中当前有记录的第一个人物
+      const firstWithData = people.find((p) => p.info_count > 0) || people[0];
+      state.selectedPersonId = firstWithData.id;
+    }
+
+    grid.innerHTML = people
+      .map(
+        (p) => `
+        <button class="person-card ${p.id === state.selectedPersonId ? "active" : ""}" data-pid="${
+          p.id
+        }" type="button">
+          <div class="person-name">${escapeHtml(p.short)}</div>
+          <div class="person-jp">${escapeHtml(p.jp)}</div>
+          <p class="person-desc">${escapeHtml(p.desc)}</p>
+          <span class="person-count">情报提及 ${p.info_count} 次</span>
+        </button>
+      `
+      )
+      .join("");
+
+    const current = people.find((p) => p.id === state.selectedPersonId);
+    if (!current) {
+      detail.innerHTML = "";
+      return;
+    }
+
+    const terms = getSearchTerms();
+    const rawQuery = state.query.trim();
+    const allPersonEntries = [];
+    const matchedEntries = [];
+    state.summary.episodes.forEach((ep) => {
+      ep.sections.forEach((sec) => {
+        sec.entries.forEach((entry) => {
+          if (!entry.people.includes(current.id)) return;
+          const item = { ep: ep.ep, section: sec.section, entry };
+          allPersonEntries.push(item);
+          if (matchesTerms(entry.text, terms)) {
+            matchedEntries.push(item);
+          }
+        });
+      });
+    });
+
+    if (!allPersonEntries.length) {
+      detail.innerHTML = `
+        <h3 style="margin:0 0 8px;">${escapeHtml(current.name)}</h3>
+        <p class="empty-state" style="padding:18px 0;">当前已收录的期数中暂未提到「${escapeHtml(
+          current.short
+        )}」的情报，等后续期数补齐后会自动汇总到这里。</p>
+      `;
+      return;
+    }
+
+    if (!matchedEntries.length && rawQuery) {
+      detail.innerHTML = `
+        <h3 style="margin:0 0 8px;">${escapeHtml(current.name)}</h3>
+        <div class="empty-state" style="padding:18px 0;">
+          <p style="margin:0 0 12px;">
+            「${escapeHtml(current.short)}」共有 <strong>${
+        allPersonEntries.length
+      }</strong> 条情报记录，但其中没有包含关键词「<strong>${escapeHtml(
+        rawQuery
+      )}</strong>」的内容。
+          </p>
+          <button class="action-btn secondary clear-person-query-btn" type="button">
+            清空关键词「${escapeHtml(rawQuery)}」，只看 ${escapeHtml(current.short)} 的全部 ${
+        allPersonEntries.length
+      } 条记录
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const headingText = rawQuery
+      ? `关于 ${escapeHtml(current.name)} 包含「${escapeHtml(rawQuery)}」的记录（${
+          matchedEntries.length
+        } / 共 ${allPersonEntries.length} 条）`
+      : `关于 ${escapeHtml(current.name)} 的全部记录（${matchedEntries.length} 条）`;
+
+    const clearFilterBtn = rawQuery
+      ? `<button class="action-btn secondary clear-person-query-btn" type="button" style="margin-left:10px;">
+          不限关键词，看全部 ${allPersonEntries.length} 条
+        </button>`
+      : "";
+
+    detail.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+        <h3 style="margin:0;">${headingText}</h3>
+        ${clearFilterBtn}
+      </div>
+      <ul class="entry-list">
+        ${matchedEntries
+          .map(
+            (m) => `
+          <li class="entry-item">
+            <span class="ep-badge" style="margin-right:6px;">第 ${m.ep} 回</span>
+            <span style="font-size:12px;color:var(--ink-muted);margin-right:6px;">[${escapeHtml(
+              m.section
+            )}]</span>
+            ${renderRichText(m.entry.text, terms)}
+          </li>
+        `
+          )
+          .join("")}
+      </ul>
+    `;
+  }
+
+  init();
+})();
