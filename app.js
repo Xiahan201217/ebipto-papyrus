@@ -756,6 +756,7 @@
         return `
           <article class="same-card ${checked ? "is-checked" : ""} ${isExpanded ? "" : "collapsed"}">
             <div class="same-card-summary" data-id="${escapeHtml(item.id)}" title="点击展开或收起同款详情">
+              ${thumbHtml}
               <div class="same-card-top">
                 <span class="same-inline-badge badge-${item.category}">${escapeHtml(
                   item.category_label
@@ -769,12 +770,11 @@
               <h3 class="same-title">${highlightText(titleZh, terms)}</h3>
               ${titleJp ? `<p class="same-title-jp">${highlightText(titleJp, terms)}</p>` : ""}
               <div class="same-summary-foot">
-                <span>${escapeHtml(epsLabel)}${item.image ? (item.image_verified ? " · ✓已审核图" : " · 待审图") : ""}</span>
-                <span class="same-expand-hint">${isExpanded ? "收起 ▲" : "展开详情 ▼"}</span>
+                <span>${escapeHtml(epsLabel)}</span>
+                <span class="same-expand-hint">${isExpanded ? "收起详情 ▲" : "展开详情 ▼"}</span>
               </div>
             </div>
             <div class="same-card-body">
-              ${thumbHtml}
               ${descHtml}
               ${creditHtml}
               ${footHtml}
