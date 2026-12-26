@@ -769,6 +769,7 @@
               </div>
               <h3 class="same-title">${highlightText(titleZh, terms)}</h3>
               ${titleJp ? `<p class="same-title-jp">${highlightText(titleJp, terms)}</p>` : ""}
+              ${creditHtml}
               <div class="same-summary-foot">
                 <span>${escapeHtml(epsLabel)}</span>
                 <span class="same-expand-hint">${isExpanded ? "收起详情 ▲" : "展开详情 ▼"}</span>
@@ -776,7 +777,6 @@
             </div>
             <div class="same-card-body">
               ${descHtml}
-              ${creditHtml}
               ${footHtml}
             </div>
           </article>
