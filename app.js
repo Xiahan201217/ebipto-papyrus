@@ -125,7 +125,7 @@
     if (url) {
       return `<a class="bili-btn" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     }
-    return `<span class="bili-btn disabled" title="在 episodes_meta.json 填入该期 B 站 BV 号后即可一键空降">待关联 B 站链接</span>`;
+    return `<span class="bili-btn disabled">待关联 B 站链接</span>`;
   }
 
   async function init() {
@@ -571,19 +571,12 @@
             <summary>展开本期时间轴目录（共 ${ep.timeline.length} 节）</summary>
             <div class="timeline-grid">
               ${ep.timeline
-                .map((item) => {
-                  const url = getBiliUrl(ep.ep, item.sec);
-                  if (url) {
-                    return `<a class="timeline-row" href="${url}" target="_blank" rel="noopener noreferrer">
-                      <span class="time-code">${item.time}</span>
-                      <span>${escapeHtml(item.title)}</span>
-                    </a>`;
-                  }
-                  return `<div class="timeline-row">
+                .map(
+                  (item) => `<div class="timeline-row">
                     <span class="time-code">${item.time}</span>
                     <span>${escapeHtml(item.title)}</span>
-                  </div>`;
-                })
+                  </div>`
+                )
                 .join("")}
             </div>
           </details>
@@ -796,27 +789,22 @@
                 <span>共在 <strong>${mentions.length}</strong> 期提及：</span>
                 <div class="same-foot-links">
                   ${mentions
-                    .map((m) =>
-                      getBiliUrl(m.ep, m.sec || 0)
-                        ? renderBiliButton(
-                            m.ep,
-                            m.sec || 0,
-                            m.time ? `第${m.ep}回 ${m.time}` : `第${m.ep}回`
-                          )
-                        : `<span class="ep-mini-tag">第${escapeHtml(m.ep)}回</span>`
+                    .map(
+                      (m) =>
+                        `<span class="ep-time-plain">第 ${escapeHtml(m.ep)} 回${
+                          m.time ? ` · ${escapeHtml(m.time)}` : ""
+                        }</span>`
                     )
                     .join("")}
                 </div>
               </div>`
             : `<div class="same-foot">
-                <span>出自 <strong>第 ${item.ep} 回</strong> · ${escapeHtml(item.section)}</span>
+                <span>出自 <strong>第 ${escapeHtml(item.ep)} 回</strong> · ${escapeHtml(
+                item.section
+              )}</span>
                 ${
-                  getBiliUrl(item.ep, item.sec || 0)
-                    ? renderBiliButton(
-                        item.ep,
-                        item.sec || 0,
-                        item.time ? `空降原声 ${item.time}` : "看这期"
-                      )
+                  item.time
+                    ? `<span class="ep-time-plain">${escapeHtml(item.time)}</span>`
                     : ""
                 }
               </div>`;
@@ -954,12 +942,8 @@
                   item.section ? " · " + escapeHtml(item.section) : ""
                 }</span>
                 ${
-                  getBiliUrl(item.ep, item.sec || 0)
-                    ? renderBiliButton(
-                        item.ep,
-                        item.sec || 0,
-                        item.time ? `空降原声 ${item.time}` : "看这期"
-                      )
+                  item.time
+                    ? `<span class="ep-time-plain">${escapeHtml(item.time)}</span>`
                     : ""
                 }
               </div>`
@@ -1031,12 +1015,12 @@
 
     // 没输入关键词且未主动点击浏览时，展示清爽引导页，避免铺出成百上千条冗余台词
     if (!terms.length && !state.browseSubsAnyway) {
-      statusEl.textContent = `已收录 ${epScopedTotal} 句双语台词，输入关键词即可秒搜空降`;
+      statusEl.textContent = `已收录 ${epScopedTotal} 句双语台词，输入关键词即可快速定位期数与时间点`;
       listEl.innerHTML = `
         <div class="sub-guide-card">
           <h3 class="sub-guide-title">输入关键词，瞬间定位具体哪一期、几分几秒</h3>
           <p class="sub-guide-desc">
-            平时不自动铺开全部台词，避免几十期时列表太长。在顶部搜索框输入中文或日文（支持空格组合），即可精准匹配并一键空降 B 站对应秒数。
+            平时不自动铺开全部台词，避免几十期时列表太长。在顶部搜索框输入中文或日文（支持空格组合），即可精准查出对应的期数与具体时间点（MM:SS）。
           </p>
           <div class="sub-guide-samples">
             <button class="hot-tag" type="button" data-kw="桃子">试搜：桃子</button>
@@ -1093,10 +1077,6 @@
           ctxRows.push(`<div>下句 [${next.t}]：${escapeHtml(next.zh)}</div>`);
         }
 
-        const jumpBtn = getBiliUrl(line.ep, line.s)
-          ? renderBiliButton(line.ep, line.s, `空降 B 站 ${line.t}`)
-          : `<span class="bili-btn disabled">第${line.ep}回 ${line.t}</span>`;
-
         return `
           <article class="sub-card">
             <div class="sub-meta">
@@ -1105,7 +1085,7 @@
                 <span class="time-code">${line.t}</span>
                 <span class="speaker-tag">${escapeHtml(line.sp)}</span>
               </div>
-              ${jumpBtn}
+              <span class="ep-time-plain">第 ${line.ep} 回 · ${line.t}</span>
             </div>
             <p class="sub-zh">${highlightText(line.zh, terms)}</p>
             ${line.jp ? `<p class="sub-jp">${highlightText(line.jp, terms)}</p>` : ""}

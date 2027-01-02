@@ -685,13 +685,8 @@ body {
   gap: 8px;
   font-size: 13px;
   color: var(--ink);
-  text-decoration: none;
   padding: 3px 6px;
   border-radius: 6px;
-}
-
-.timeline-row:hover {
-  background: var(--magenta-soft);
 }
 
 .time-code {
@@ -1096,6 +1091,14 @@ mark {
   background: #f4f1f2;
   padding: 2px 8px;
   border-radius: 999px;
+}
+
+.ep-time-plain {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 .same-foot {
