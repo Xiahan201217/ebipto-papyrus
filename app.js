@@ -1,5 +1,7 @@
 (() => {
   const CHECKED_STORAGE_KEY = "ebipto_papyrus_checked_same_v1";
+  const IS_JUMP_MODE =
+    new URLSearchParams(window.location.search).get("jump") === "1";
 
   const state = {
     summary: null,
@@ -188,6 +190,17 @@
     const pillEl = document.getElementById("statEpPill");
     if (tipEl) tipEl.textContent = rangeText;
     if (pillEl) pillEl.setAttribute("title", rangeText);
+
+    if (IS_JUMP_MODE) {
+      const statsBar = document.getElementById("statsBar");
+      if (statsBar && !document.getElementById("jumpModePill")) {
+        const badge = document.createElement("span");
+        badge.id = "jumpModePill";
+        badge.className = "stat-pill stat-pill-jump";
+        badge.textContent = "自用空降版";
+        statsBar.appendChild(badge);
+      }
+    }
   }
 
   function populateEpisodeSelects() {
@@ -571,12 +584,21 @@
             <summary>展开本期时间轴目录（共 ${ep.timeline.length} 节）</summary>
             <div class="timeline-grid">
               ${ep.timeline
-                .map(
-                  (item) => `<div class="timeline-row">
+                .map((item) => {
+                  if (IS_JUMP_MODE) {
+                    const url = getBiliUrl(ep.ep, item.sec);
+                    if (url) {
+                      return `<a class="timeline-row timeline-link" href="${url}" target="_blank" rel="noopener noreferrer">
+                        <span class="time-code">${item.time}</span>
+                        <span>${escapeHtml(item.title)}</span>
+                      </a>`;
+                    }
+                  }
+                  return `<div class="timeline-row">
                     <span class="time-code">${item.time}</span>
                     <span>${escapeHtml(item.title)}</span>
-                  </div>`
-                )
+                  </div>`;
+                })
                 .join("")}
             </div>
           </details>
@@ -620,7 +642,7 @@
               ${ep.air_date ? `<span class="ep-date">${escapeHtml(ep.air_date)}</span>` : ""}
             </div>
             <div class="ep-head-right">
-              ${renderBiliButton(ep.ep, 0, "去 B 站看正片")}
+              ${IS_JUMP_MODE ? renderBiliButton(ep.ep, 0, "去 B 站看正片") : ""}
               <button class="ep-collapse-btn" type="button">${isCollapsed ? "展开 ▼" : "收起 ▲"}</button>
             </div>
           </div>
@@ -789,11 +811,16 @@
                 <span>共在 <strong>${mentions.length}</strong> 期提及：</span>
                 <div class="same-foot-links">
                   ${mentions
-                    .map(
-                      (m) =>
-                        `<span class="ep-time-plain">第 ${escapeHtml(m.ep)} 回${
-                          m.time ? ` · ${escapeHtml(m.time)}` : ""
-                        }</span>`
+                    .map((m) =>
+                      IS_JUMP_MODE && getBiliUrl(m.ep, m.sec || 0)
+                        ? renderBiliButton(
+                            m.ep,
+                            m.sec || 0,
+                            m.time ? `第${m.ep}回 ${m.time}` : `第${m.ep}回`
+                          )
+                        : `<span class="ep-time-plain">第 ${escapeHtml(m.ep)} 回${
+                            m.time ? ` · ${escapeHtml(m.time)}` : ""
+                          }</span>`
                     )
                     .join("")}
                 </div>
@@ -803,7 +830,13 @@
                 item.section
               )}</span>
                 ${
-                  item.time
+                  IS_JUMP_MODE && getBiliUrl(item.ep, item.sec || 0)
+                    ? renderBiliButton(
+                        item.ep,
+                        item.sec || 0,
+                        item.time ? `空降原声 ${item.time}` : "看这期"
+                      )
+                    : item.time
                     ? `<span class="ep-time-plain">${escapeHtml(item.time)}</span>`
                     : ""
                 }
@@ -942,7 +975,13 @@
                   item.section ? " · " + escapeHtml(item.section) : ""
                 }</span>
                 ${
-                  item.time
+                  IS_JUMP_MODE && getBiliUrl(item.ep, item.sec || 0)
+                    ? renderBiliButton(
+                        item.ep,
+                        item.sec || 0,
+                        item.time ? `空降原声 ${item.time}` : "看这期"
+                      )
+                    : item.time
                     ? `<span class="ep-time-plain">${escapeHtml(item.time)}</span>`
                     : ""
                 }
@@ -1077,6 +1116,11 @@
           ctxRows.push(`<div>下句 [${next.t}]：${escapeHtml(next.zh)}</div>`);
         }
 
+        const rightTimeHtml =
+          IS_JUMP_MODE && getBiliUrl(line.ep, line.s)
+            ? renderBiliButton(line.ep, line.s, `空降 B 站 ${line.t}`)
+            : `<span class="ep-time-plain">第 ${line.ep} 回 · ${line.t}</span>`;
+
         return `
           <article class="sub-card">
             <div class="sub-meta">
@@ -1085,7 +1129,7 @@
                 <span class="time-code">${line.t}</span>
                 <span class="speaker-tag">${escapeHtml(line.sp)}</span>
               </div>
-              <span class="ep-time-plain">第 ${line.ep} 回 · ${line.t}</span>
+              ${rightTimeHtml}
             </div>
             <p class="sub-zh">${highlightText(line.zh, terms)}</p>
             ${line.jp ? `<p class="sub-jp">${highlightText(line.jp, terms)}</p>` : ""}
